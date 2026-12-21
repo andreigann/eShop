@@ -78,6 +78,13 @@ class WorkflowTests(unittest.TestCase):
         self.write("test-results.md", "Result: FAIL\n\nA test failed.\n")
         self.advance()
         self.assertEqual(self.state()["state"], "IMPLEMENTATION")
+        self.assertEqual(
+            (self.item_dir / "code-review.md").read_text(encoding="utf-8").splitlines()[0],
+            "Result: NOT_RUN",
+        )
+        archived = list((self.item_dir / "evidence-history").rglob("test-results.md"))
+        self.assertEqual(len(archived), 1)
+        self.assertTrue(archived[0].read_text(encoding="utf-8").startswith("Result: FAIL"))
 
     def test_not_run_is_not_accepted_as_a_result(self):
         data = self.state()
