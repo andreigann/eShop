@@ -45,6 +45,58 @@ class WorkflowTests(unittest.TestCase):
     def state(self):
         return workflow.read_state(self.item_dir)
 
+    def test_all_workflow_types_complete_with_required_artifacts_and_approvals(self):
+        for workflow_name, definition in workflow.WORKFLOWS.items():
+            work_id = "smoke-" + workflow_name
+            workflow.init_work_item(argparse.Namespace(
+                id=work_id,
+                title="Workflow smoke test",
+                description="Exercise all states and approval gates.",
+                workflow=workflow_name,
+            ))
+            directory = self.items_dir / work_id
+
+            while True:
+                data = workflow.read_state(directory)
+                current = data["state"]
+                if current == "COMPLETED":
+                    break
+
+                for filename in definition["required"].get(current, ()):
+                    self.write_for(directory, filename, f"# {filename}\n\nVerified smoke-test evidence for {current}.\n")
+
+                approval_stage = next(
+                    (name for name, approval in definition["approvals"].items()
+                     if approval["state"] == current),
+                    None,
+                )
+                if approval_stage:
+                    for filename in definition["approvals"][approval_stage]["artifacts"]:
+                        if not (directory / filename).exists() or (
+                            (directory / filename).read_text(encoding="utf-8").strip()
+                            == (workflow.TEMPLATES_DIR / filename).read_text(encoding="utf-8").strip()
+                        ):
+                            self.write_for(directory, filename, f"# {filename}\n\nHuman-reviewed smoke-test evidence.\n")
+                    workflow.approve(argparse.Namespace(
+                        id=work_id,
+                        stage=approval_stage,
+                        decision="approve",
+                        by="Unit-test approver",
+                        note="Approval behavior exercised by automated test.",
+                    ))
+
+                gate_artifact = definition["gates"].get(current)
+                if gate_artifact:
+                    self.write_for(directory, gate_artifact, "Result: PASS\n\nAutomated workflow-engine smoke-test evidence.\n")
+
+                workflow.advance(argparse.Namespace(id=work_id, note="automated workflow smoke test"))
+
+            self.assertEqual(workflow.read_state(directory)["state"], "COMPLETED")
+            self.assertEqual(workflow.read_state(directory)["workflowType"], workflow_name)
+
+    def write_for(self, directory, filename, content):
+        (directory / filename).write_text(content, encoding="utf-8")
+
     def test_requires_artifact_and_human_approval(self):
         self.advance()
         with self.assertRaises(workflow.WorkflowError):
