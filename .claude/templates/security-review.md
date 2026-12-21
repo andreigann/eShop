@@ -3,19 +3,19 @@ Result: NOT_RUN
 # Security Review
 
 ## Review scope
-Identify changed components, trust boundaries, and security-sensitive flows reviewed.
+{{CHANGED_COMPONENTS_AND_TRUST_BOUNDARIES}}
 
 ## Findings
-For each finding include severity, evidence (file/line), impact, exploitability, and mitigation. State none when there are no findings.
+{{SECURITY_FINDINGS_WITH_EVIDENCE_OR_NONE}}
 
 ## Controls verified
-Describe authentication/authorization, validation, secret handling, data exposure, logging, and dependency checks performed.
+{{CONTROLS_AND_CHECKS_ACTUALLY_PERFORMED}}
 
 ## Residual risks
-List remaining risks and compensating controls.
+{{RESIDUAL_RISKS_OR_NONE}}
 
 ## Checks not performed
-Identify unavailable scans or checks. Do not imply they ran.
+{{UNAVAILABLE_OR_SKIPPED_CHECKS}}
 
 ## Overall result
-Set the first line to exactly Result: PASS or Result: FAIL.
+{{RATIONALE_FOR_PASS_OR_FAIL}}
