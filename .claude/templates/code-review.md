@@ -3,19 +3,19 @@ Result: NOT_RUN
 # Code Review
 
 ## Review scope
-Record branch/commit or diff reviewed and the approved requirements/plan.
+{{DIFF_AND_APPROVED_REQUIREMENTS_REVIEWED}}
 
 ## Findings
-List findings by severity, with file/line, impact, and actionable remediation. State none when there are no findings.
+{{FINDINGS_BY_SEVERITY_OR_NONE}}
 
 ## Correctness and regression assessment
-Discuss key behavior and edge cases.
+{{CORRECTNESS_AND_REGRESSION_ASSESSMENT}}
 
 ## Test assessment
-Assess whether tests cover the important requirements and failure paths.
+{{TEST_COVERAGE_ASSESSMENT}}
 
 ## Unresolved concerns
-List remaining risks and suggestions separately.
+{{UNRESOLVED_CONCERNS_OR_NONE}}
 
 ## Overall result
-Set the first line to exactly Result: PASS or Result: FAIL.
+{{RATIONALE_FOR_PASS_OR_FAIL}}
