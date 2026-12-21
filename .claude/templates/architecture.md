@@ -1,27 +1,28 @@
 # Architecture Proposal
 
 ## Context and current-state findings
-Describe observed implementation and cite source paths.
+{{CURRENT_STATE_WITH_SOURCE_PATHS}}
 
 ## Proposed design
-Describe components, responsibilities, and interactions.
+{{PROPOSED_DESIGN}}
 
 ## Contracts and data
-Document API/event contracts, persistence changes, migrations, compatibility, consistency, and idempotency.
+{{API_EVENT_PERSISTENCE_AND_COMPATIBILITY}}
 
 ## Security and privacy
-Describe trust boundaries, authentication/authorization, sensitive data, and threat considerations.
+{{SECURITY_AND_PRIVACY}}
 
 ## Reliability and operations
-Describe failure modes, retries/timeouts, observability, capacity, and operational impact.
+{{RELIABILITY_AND_OBSERVABILITY}}
 
 ## Alternatives considered
-Compare viable options and explain the selection.
+{{ALTERNATIVES_AND_RATIONALE}}
 
 ## Rollout and rollback
-Describe compatibility, release sequence, feature flags, and rollback strategy.
+{{ROLLOUT_AND_ROLLBACK}}
 
 ## Architecture decision
-State decisions requiring approval and whether an ADR is recommended.
+{{DECISIONS_AND_ADR_RECOMMENDATION}}
 
 ## Assumptions and open questions
+{{ASSUMPTIONS_AND_OPEN_QUESTIONS}}
