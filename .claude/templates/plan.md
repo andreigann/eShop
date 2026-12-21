@@ -1,24 +1,19 @@
 # Implementation Plan
 
 ## Summary
-Describe the intended implementation outcome.
+{{IMPLEMENTATION_SUMMARY}}
 
 ## Ordered tasks
-For each task include:
-- Objective and likely target projects/files.
-- Dependencies and sequence.
-- Expected change.
-- Tests and evidence.
-- Acceptance criteria.
+{{SEQUENCED_TASKS_WITH_TARGETS_DEPENDENCIES_AND_ACCEPTANCE_CHECKS}}
 
 ## Validation strategy
-List focused tests, broader tests, static checks, and E2E checks with prerequisites.
+{{FOCUSED_AND_BROAD_TEST_STRATEGY}}
 
 ## Risks and mitigations
-Include technical, delivery, compatibility, and operational risks.
+{{RISKS_AND_MITIGATIONS}}
 
 ## Rollout and rollback
-Describe migration/configuration/release sequencing as applicable.
+{{ROLLOUT_AND_ROLLBACK}}
 
 ## Stop conditions
-Describe changes that require returning to requirements or architecture approval.
+{{CHANGES_THAT_REQUIRE_REAPPROVAL}}
