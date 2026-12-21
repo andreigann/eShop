@@ -1,32 +1,32 @@
 # Requirements Specification
 
 ## Problem statement
-Describe the user/business problem and why it matters.
+{{PROBLEM_STATEMENT}}
 
 ## Scope
 ### In scope
-- 
+{{IN_SCOPE}}
 
 ### Out of scope
-- 
+{{OUT_OF_SCOPE}}
 
 ## Actors and user journeys
-Describe the relevant actors and end-to-end journeys.
+{{ACTORS_AND_JOURNEYS}}
 
 ## Functional requirements
-Number each requirement (FR-1, FR-2, ...).
+{{FUNCTIONAL_REQUIREMENTS}}
 
 ## Non-functional requirements
-Include performance, availability, accessibility, privacy, security, and operability where relevant.
+{{NON_FUNCTIONAL_REQUIREMENTS}}
 
 ## Acceptance criteria
-Use observable Given/When/Then or equivalent testable statements (AC-1, AC-2, ...).
+{{TESTABLE_ACCEPTANCE_CRITERIA}}
 
 ## Edge cases and error behavior
-Describe invalid input, missing data, retries, conflicts, and failure states.
+{{EDGE_CASES_AND_ERRORS}}
 
 ## Dependencies and assumptions
-Separate repository facts from assumptions.
+{{DEPENDENCIES_AND_ASSUMPTIONS}}
 
 ## Open questions and risks
-List unresolved decisions and risks that require stakeholder input.
+{{OPEN_QUESTIONS_AND_RISKS}}
