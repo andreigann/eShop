@@ -32,6 +32,14 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check dynamic workflow syntax
+        run: node --input-type=module --check < .claude/workflows/autonomous-feature-development.js
+
       - name: Compile workflow engine
         run: python -m py_compile .claude/scripts/workflow.py
 
