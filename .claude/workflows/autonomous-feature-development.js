@@ -56,18 +56,28 @@ function makeWorkItemId(request) {
 }
 
 async function dispatch(agentType, label, prompt) {
-  const result = await agent(prompt, {
-    agentType,
-    label,
-    schema: RESULT_SCHEMA
-  });
-  return result || {
-    status: "BLOCKED",
-    summary: "The agent returned no structured result (stopped, unavailable, or unrecoverable runtime error).",
-    workItemId: "",
-    currentState: "UNKNOWN",
-    findings: ["Inspect the workflow run and agent transcript before resuming."]
-  };
+  try {
+    const result = await agent(prompt, {
+      agentType,
+      label,
+      schema: RESULT_SCHEMA
+    });
+    return result || {
+      status: "BLOCKED",
+      summary: "The agent returned no structured result (stopped, unavailable, or unrecoverable runtime error).",
+      workItemId: "",
+      currentState: "UNKNOWN",
+      findings: ["Inspect the workflow run and agent transcript before resuming."]
+    };
+  } catch (error) {
+    return {
+      status: "BLOCKED",
+      summary: "The agent call failed before returning a validated result.",
+      workItemId: "",
+      currentState: "UNKNOWN",
+      findings: [String(error).slice(0, 1000)]
+    };
+  }
 }
 
 function isBlocked(result) {
