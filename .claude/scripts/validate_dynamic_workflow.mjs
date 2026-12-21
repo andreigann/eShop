@@ -11,7 +11,7 @@ if (!metaMatch) {
   throw new Error("Dynamic workflow metadata export was not found as the first statement.");
 }
 
-const meta = JSON.parse(metaMatch[1]);
+const meta = new Function("return (" + metaMatch[1] + ");")();
 if (typeof meta.name !== "string" || !meta.name ||
     typeof meta.description !== "string" || !meta.description) {
   throw new Error("Dynamic workflow metadata must define a name and description.");
