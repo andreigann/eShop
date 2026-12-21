@@ -1,0 +1,42 @@
+name: Agentic Workflow Validation
+
+on:
+  pull_request:
+    paths:
+      - ".claude/**"
+      - ".github/workflows/agentic-workflow-validation.yml"
+  push:
+    branches:
+      - "agentic/**"
+    paths:
+      - ".claude/**"
+      - ".github/workflows/agentic-workflow-validation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agentic-workflow-validation-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  workflow-engine:
+    name: Validate workflow engine and registry
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile workflow engine
+        run: python -m py_compile .claude/scripts/workflow.py
+
+      - name: Validate registry JSON
+        run: python -m json.tool .claude/registry/registry.json > /dev/null
+
+      - name: Run workflow unit and lifecycle tests
+        run: python -m unittest discover -s .claude/tests -v
