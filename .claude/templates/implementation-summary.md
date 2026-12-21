@@ -1,21 +1,22 @@
 # Implementation Summary
 
 ## Delivered behavior
-Describe what changed and how it meets the approved requirements.
+{{DELIVERED_BEHAVIOR}}
 
 ## Changed files and projects
-List relevant paths and the purpose of each change.
+{{CHANGED_FILES_AND_PURPOSES}}
 
 ## Tests added or updated
-Describe test coverage.
+{{TESTS_ADDED_OR_UPDATED}}
 
 ## Migrations and configuration
-Document required migration or configuration changes, or state none.
+{{MIGRATIONS_CONFIGURATION_OR_NONE}}
 
 ## Validation performed
-List exact commands and outcomes. Do not claim unrun checks passed.
+{{EXACT_COMMANDS_AND_OUTCOMES}}
 
 ## Deviations from the approved plan
-Explain any deviations and approvals obtained.
+{{DEVIATIONS_AND_APPROVALS_OR_NONE}}
 
 ## Known limitations and follow-up
+{{LIMITATIONS_AND_FOLLOW_UP}}
