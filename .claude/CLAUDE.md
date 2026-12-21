@@ -22,7 +22,8 @@
 
 ## Workflow selection
 Choose the workflow that matches the user's requested change:
-- /feature-development: user-visible functionality or behavior change.
+- /feature-development: supervised user-visible functionality or behavior change with human approval gates.
+- /autonomous-feature-development: bounded feature requests using native dynamic orchestration, independent agent gates, and bounded remediation.
 - /bug-fix: an existing behavior is incorrect; triage and root-cause analysis are required.
 - /refactoring: internal structure changes while externally observable behavior must remain stable.
 - /architecture-change: material changes to service boundaries, contracts, data ownership, runtime topology, or system-wide architectural decisions.
@@ -34,7 +35,7 @@ Do not use Refactoring to smuggle in new behavior. If a refactor requires behavi
 - Initialize state through python3 .claude/scripts/workflow.py init --workflow <workflow-name> --id <id> --title "<title>".
 - Persist work and evidence under .claude/work-items/<work-item-id>/.
 - Advance workflow states only through python3 .claude/scripts/workflow.py. Never edit workflow.json by hand.
-- Obtain explicit human approval at every documented approval state. A generated artifact, prior general authorization, silence, or passing tests is not approval for a later gate.
+- In the supervised workflows, obtain explicit human approval at every documented approval state. In autonomous-feature-development, use only its independent agent validators; stop for human input when policy or material ambiguity requires it. A generated artifact, prior general authorization, silence, or passing tests is not approval for a later gate.
 - QA, code review, and security review must be evidence-based and independent where specified.
 - A failed validation/review gate returns work to implementation and invalidates stale downstream evidence.
 - Reviewers must not implement fixes or approve their own work.
