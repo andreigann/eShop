@@ -6,7 +6,8 @@ This directory contains the repository's Claude Code configuration and workflow-
 
 | Request type | Skill | Purpose |
 |---|---|---|
-| New or changed user-visible behavior | /feature-development | Requirements, architecture, plan, implementation and validation |
+| New or changed user-visible behavior (supervised) | /feature-development | Requirements, architecture, plan, implementation and human approval gates |
+| New feature request (autonomous) | /autonomous-feature-development | Native dynamic orchestration, independent agent validators, bounded remediation and final evidence audit |
 | Existing behavior is wrong | /bug-fix | Triage, reproduction, root-cause analysis, minimal correction and regression |
 | Internal structure changes without behavior change | /refactoring | Baseline, behavior-preserving design, incremental refactor and regression |
 | Material service/system architecture decision | /architecture-change | Architecture assessment, ADR, migration plan and rollout validation |
@@ -18,6 +19,7 @@ Do not use a refactoring to introduce new behavior. Route behavior changes throu
 From the repository root, start Claude Code and invoke the matching skill, for example:
 
     /feature-development Add product wishlist functionality
+    /autonomous-feature-development Add product wishlist functionality
     /bug-fix Basket total is incorrect when a discount is applied
     /refactoring Reduce duplication in catalog query handlers without changing behavior
     /architecture-change Introduce a new service boundary for pricing
@@ -25,6 +27,8 @@ From the repository root, start Claude Code and invoke the matching skill, for e
 ## Tutorials
 
 - [Feature development tutorial](tutorials/feature-development.md) — end-to-end guide covering phases, artifacts, approvals, CLI usage, and rework behavior.
+
+- [Autonomous feature workflow](workflows/autonomous-feature-development.md) — agent orchestration lifecycle, autonomy policy, retry behavior, and operational limits.
 
 ## Components
 
