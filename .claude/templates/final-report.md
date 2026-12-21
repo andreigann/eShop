@@ -1,22 +1,22 @@
 # Feature Delivery Report
 
 ## Outcome
-Summarize the delivered behavior against the approved requirements.
+{{DELIVERED_OUTCOME_AGAINST_REQUIREMENTS}}
 
 ## Implementation
-List key services/projects and files changed.
+{{CHANGED_SERVICES_PROJECTS_AND_FILES}}
 
 ## Validation evidence
-Summarize test commands and results. Identify skipped checks.
+{{TEST_COMMANDS_RESULTS_AND_SKIPPED_CHECKS}}
 
 ## Independent reviews
-Summarize code review and security review outcomes, findings, and dispositions.
+{{CODE_AND_SECURITY_REVIEW_OUTCOMES}}
 
 ## Decisions and approvals
-Reference the requirements, architecture, plan, and final human approval records.
+{{APPROVAL_RECORDS_AND_DECISIONS}}
 
 ## Residual risks and limitations
-List outstanding concerns and follow-up work.
+{{RESIDUAL_RISKS_AND_FOLLOW_UP}}
 
 ## Release status
-State explicitly whether this change is unmerged, merged, deployed, or otherwise released. Do not infer release status from workflow completion.
+{{UNMERGED_MERGED_OR_DEPLOYED_STATUS}}
