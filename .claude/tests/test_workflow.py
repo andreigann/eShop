@@ -86,6 +86,15 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(len(archived), 1)
         self.assertTrue(archived[0].read_text(encoding="utf-8").startswith("Result: FAIL"))
 
+    def test_pass_requires_completed_evidence(self):
+        data = self.state()
+        data["state"] = "TESTING"
+        workflow.write_state(self.item_dir, data)
+        template = (SOURCE.parents[1] / "templates" / "test-results.md").read_text(encoding="utf-8")
+        self.write("test-results.md", template.replace("Result: NOT_RUN", "Result: PASS", 1))
+        with self.assertRaises(workflow.WorkflowError):
+            self.advance()
+
     def test_not_run_is_not_accepted_as_a_result(self):
         data = self.state()
         data["state"] = "TESTING"
