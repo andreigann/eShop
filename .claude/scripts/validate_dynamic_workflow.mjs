@@ -3,27 +3,35 @@ import { readFile } from "node:fs/promises";
 const workflowPath = new URL("../workflows/autonomous-feature-development.js", import.meta.url);
 const source = await readFile(workflowPath, "utf8");
 
-// Claude dynamic workflows expose metadata as an ES module export, but execute
-// the remaining workflow body in a managed async context that allows top-level
-// await and return. Parse it as an async function body, not as a regular module.
+// The workflow runtime requires a literal metadata export as the first statement.
+// Parse only the simple fields this repository uses; never evaluate PR-controlled metadata.
 const metaMatch = source.match(/^export\s+const\s+meta\s*=\s*(\{[\s\S]*?\});\s*/);
 if (!metaMatch) {
   throw new Error("Dynamic workflow metadata export was not found as the first statement.");
 }
 
-const meta = new Function("return (" + metaMatch[1] + ");")();
-if (typeof meta.name !== "string" || !meta.name ||
-    typeof meta.description !== "string" || !meta.description) {
-  throw new Error("Dynamic workflow metadata must define a name and description.");
+const metaBlock = metaMatch[1];
+const nameMatch = metaBlock.match(/\bname\s*:\s*["']([^"']+)["']/);
+const descriptionMatch = metaBlock.match(/\bdescription\s*:\s*["']([^"']+)["']/);
+const phasesMatch = metaBlock.match(/\bphases\s*:\s*\[([\s\S]*?)\]/);
+if (!nameMatch || !descriptionMatch) {
+  throw new Error("Dynamic workflow metadata must define literal name and description strings.");
 }
 
 const body = source.slice(metaMatch[0].length);
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
 new AsyncFunction("args", "agent", "phase", body);
 
-const phaseCalls = [...body.matchAll(/\bphase\(\s*["']([^"']+)["']\s*\)/g)].map(match => match[1]);
-if (Array.isArray(meta.phases)) {
-  const declared = new Set(meta.phases);
+if (phasesMatch) {
+  const phaseBody = phasesMatch[1];
+  const phaseResidue = phaseBody
+    .replace(/["'][^"']*["']/g, "")
+    .replace(/[\s,]/g, "");
+  if (phaseResidue) {
+    throw new Error("Dynamic workflow phase metadata must contain only string literals.");
+  }
+  const declared = new Set([...phaseBody.matchAll(/["']([^"']+)["']/g)].map(match => match[1]));
+  const phaseCalls = [...body.matchAll(/\bphase\(\s*["']([^"']+)["']\s*\)/g)].map(match => match[1]);
   const missing = phaseCalls.filter(title => !declared.has(title));
   if (missing.length) {
     throw new Error("Workflow calls undeclared phases: " + [...new Set(missing)].join(", "));
