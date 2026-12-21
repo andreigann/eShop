@@ -38,7 +38,7 @@ jobs:
           node-version: "22"
 
       - name: Check dynamic workflow syntax
-        run: node --input-type=module --check < .claude/workflows/autonomous-feature-development.js
+        run: node .claude/scripts/validate_dynamic_workflow.mjs
 
       - name: Compile workflow engine
         run: python -m py_compile .claude/scripts/workflow.py
