@@ -3,19 +3,19 @@ Result: NOT_RUN
 # Test Results
 
 ## Environment
-Record SDK/runtime, OS, container runtime, and relevant environment details.
+{{SDK_RUNTIME_OS_AND_CONTAINER_DETAILS}}
 
 ## Commands and outcomes
-For each command record exact command, exit code, scope, test count, and result.
+{{EXACT_COMMANDS_EXIT_CODES_COUNTS_AND_RESULTS}}
 
 ## Acceptance criteria coverage
-Map each AC to tests/evidence.
+{{ACCEPTANCE_CRITERIA_TO_TEST_EVIDENCE_MAP}}
 
 ## Failures
-Include reproducible details and relevant redacted output.
+{{FAILURES_OR_NONE_WITH_SUPPORTING_OUTPUT}}
 
 ## Skipped checks
-List checks not run and why. A skipped check is not a pass.
+{{SKIPPED_CHECKS_AND_REASONS}}
 
 ## Overall assessment
-Set the first line to exactly Result: PASS or Result: FAIL when validation is complete.
+{{EVIDENCE_BASED_ASSESSMENT}}
