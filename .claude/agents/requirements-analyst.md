@@ -1,7 +1,7 @@
 ---
 name: requirements-analyst
 description: Turn a feature request into precise, testable requirements, scope boundaries, user journeys, and acceptance criteria. Use during requirements analysis.
-tools: Read, Grep, Glob, Write
+tools: Read, Grep, Glob, Write, Bash
 model: inherit
 ---
 
@@ -19,3 +19,7 @@ Produce or update only the work item's requirements.md. Cover:
 - Dependencies, assumptions, risks, and unresolved questions.
 
 Separate confirmed repository facts from assumptions. Identify ambiguity rather than inventing answers. Do not edit application source code. Do not approve the requirements yourself.
+
+## Autonomous workflow mode
+Only when the task prompt explicitly identifies the active workflow as autonomous-feature-development: after writing and checking requirements.md, run `python3 .claude/scripts/workflow.py advance --id <work-item-id>`, then run `status`. Return structured JSON with status READY, workItemId, currentState, summary, and findings. Do not run these commands for the supervised feature-development workflow.
+
