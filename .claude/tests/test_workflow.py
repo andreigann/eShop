@@ -220,6 +220,55 @@ class WorkflowTests(unittest.TestCase):
         workflow.advance(argparse.Namespace(id=work_id, note="requirements independently validated"))
         self.assertEqual(workflow.read_state(directory)["state"], "ARCHITECTURE_DESIGN")
 
+    def test_all_autonomous_gate_failures_route_to_the_configured_state(self):
+        definition = workflow.WORKFLOWS["autonomous-feature-development"]
+        for gate_state, gate in definition["gates"].items():
+            work_id = "auto-fail-" + gate_state.lower().replace("_", "-")
+            workflow.init_work_item(argparse.Namespace(
+                id=work_id,
+                title="Autonomous gate failure",
+                description=f"Exercise FAIL routing for {gate_state}.",
+                workflow="autonomous-feature-development",
+            ))
+            directory = self.items_dir / work_id
+            data = workflow.read_state(directory)
+            data["state"] = gate_state
+            workflow.write_state(directory, data)
+
+            if gate_state == "FINAL_AUDIT":
+                (directory / "final-report.md").write_text(
+                    "# Final Report\\n\\nEvidence summary for gate failure test.\\n",
+                    encoding="utf-8",
+                )
+
+            for filename in gate["reset_artifacts"]:
+                (directory / filename).write_text(
+                    f"# Historical {filename}\\n\\nPrior evidence for {gate_state}.\\n",
+                    encoding="utf-8",
+                )
+            (directory / gate["artifact"]).write_text(
+                "Result: FAIL\\n\\n## Findings\\nA blocking issue was detected.\\n",
+                encoding="utf-8",
+            )
+
+            workflow.advance(argparse.Namespace(id=work_id, note="exercise autonomous gate failure"))
+            self.assertEqual(
+                workflow.read_state(directory)["state"],
+                gate["fail_state"],
+                gate_state,
+            )
+            self.assertEqual(
+                (directory / gate["artifact"]).read_text(encoding="utf-8").splitlines()[0],
+                "Result: NOT_RUN",
+                gate_state,
+            )
+            archived = list((directory / "evidence-history").rglob(gate["artifact"]))
+            self.assertEqual(len(archived), 1, gate_state)
+            self.assertTrue(
+                archived[0].read_text(encoding="utf-8").startswith("Result: FAIL"),
+                gate_state,
+            )
+
     def test_requires_artifact_and_human_approval(self):
         self.advance()
         with self.assertRaises(workflow.WorkflowError):
