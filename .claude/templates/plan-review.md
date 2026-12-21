@@ -1,0 +1,24 @@
+Result: NOT_RUN
+
+# Independent Implementation Plan Review
+
+## Approved inputs reviewed
+{{REQUIREMENTS_AND_ARCHITECTURE_REFERENCES}}
+
+## Findings
+{{BLOCKING_AND_NONBLOCKING_FINDINGS_WITH_EVIDENCE}}
+
+## Task and dependency coverage
+{{ORDERING_TARGETS_DEPENDENCIES_PARALLELISM_AND_COMPLETION_CRITERIA}}
+
+## Validation coverage
+{{ACCEPTANCE_CRITERIA_TEST_MAPPING_AND_REQUIRED_COMMANDS}}
+
+## Risks and stop conditions
+{{MIGRATION_ROLLOUT_ROLLBACK_AND_REAPPROVAL_CONDITIONS}}
+
+## Required corrections
+{{CONCRETE_CHANGES_REQUIRED_OR_NONE}}
+
+## Overall result
+{{RATIONALE_FOR_PASS_OR_FAIL}}
