@@ -77,6 +77,111 @@ WORKFLOWS: dict[str, dict[str, Any]] = {
             "release": (),
         },
     },
+    "autonomous-feature-development": {
+        "description": "Autonomously deliver a bounded feature through specialist authors, independent validators, and bounded remediation.",
+        "transitions": {
+            "INTAKE": "REQUIREMENTS_ANALYSIS",
+            "REQUIREMENTS_ANALYSIS": "REQUIREMENTS_VALIDATION",
+            "REQUIREMENTS_VALIDATION": "ARCHITECTURE_DESIGN",
+            "ARCHITECTURE_DESIGN": "ARCHITECTURE_VALIDATION",
+            "ARCHITECTURE_VALIDATION": "PLANNING",
+            "PLANNING": "PLAN_VALIDATION",
+            "PLAN_VALIDATION": "IMPLEMENTATION",
+            "IMPLEMENTATION": "TESTING",
+            "TESTING": "CODE_REVIEW",
+            "CODE_REVIEW": "SECURITY_REVIEW",
+            "SECURITY_REVIEW": "FINAL_AUDIT",
+            "FINAL_AUDIT": "COMPLETED",
+        },
+        "templates": (
+            "requirements.md", "requirements-review.md",
+            "architecture.md", "architecture-review.md",
+            "plan.md", "plan-review.md",
+            *COMMON_TEMPLATES, "delivery-audit.md",
+        ),
+        "required": {
+            "REQUIREMENTS_ANALYSIS": ("requirements.md",),
+            "ARCHITECTURE_DESIGN": ("architecture.md",),
+            "PLANNING": ("plan.md",),
+            "IMPLEMENTATION": ("implementation-summary.md",),
+            "FINAL_AUDIT": ("final-report.md",),
+        },
+        "approvals": {},
+        "gates": {
+            "REQUIREMENTS_VALIDATION": {
+                "artifact": "requirements-review.md",
+                "pass_state": "ARCHITECTURE_DESIGN",
+                "fail_state": "REQUIREMENTS_ANALYSIS",
+                "reset_artifacts": (
+                    "requirements-review.md", "architecture.md", "architecture-review.md",
+                    "plan.md", "plan-review.md", "implementation-summary.md",
+                    "test-results.md", "code-review.md", "security-review.md",
+                    "final-report.md", "delivery-audit.md",
+                ),
+            },
+            "ARCHITECTURE_VALIDATION": {
+                "artifact": "architecture-review.md",
+                "pass_state": "PLANNING",
+                "fail_state": "ARCHITECTURE_DESIGN",
+                "reset_artifacts": (
+                    "architecture-review.md", "plan.md", "plan-review.md",
+                    "implementation-summary.md", "test-results.md", "code-review.md",
+                    "security-review.md", "final-report.md", "delivery-audit.md",
+                ),
+            },
+            "PLAN_VALIDATION": {
+                "artifact": "plan-review.md",
+                "pass_state": "IMPLEMENTATION",
+                "fail_state": "PLANNING",
+                "reset_artifacts": (
+                    "plan-review.md", "implementation-summary.md", "test-results.md",
+                    "code-review.md", "security-review.md", "final-report.md",
+                    "delivery-audit.md",
+                ),
+            },
+            "TESTING": {
+                "artifact": "test-results.md",
+                "pass_state": "CODE_REVIEW",
+                "fail_state": "IMPLEMENTATION",
+                "reset_artifacts": (
+                    "test-results.md", "code-review.md", "security-review.md",
+                    "final-report.md", "delivery-audit.md",
+                ),
+            },
+            "CODE_REVIEW": {
+                "artifact": "code-review.md",
+                "pass_state": "SECURITY_REVIEW",
+                "fail_state": "IMPLEMENTATION",
+                "reset_artifacts": (
+                    "test-results.md", "code-review.md", "security-review.md",
+                    "final-report.md", "delivery-audit.md",
+                ),
+            },
+            "SECURITY_REVIEW": {
+                "artifact": "security-review.md",
+                "pass_state": "FINAL_AUDIT",
+                "fail_state": "IMPLEMENTATION",
+                "reset_artifacts": (
+                    "test-results.md", "code-review.md", "security-review.md",
+                    "final-report.md", "delivery-audit.md",
+                ),
+            },
+            "FINAL_AUDIT": {
+                "artifact": "delivery-audit.md",
+                "pass_state": "COMPLETED",
+                "fail_state": "IMPLEMENTATION",
+                "reset_artifacts": (
+                    "test-results.md", "code-review.md", "security-review.md",
+                    "final-report.md", "delivery-audit.md",
+                ),
+            },
+        },
+        "rework_state": "IMPLEMENTATION",
+        "rework_artifacts": (
+            "test-results.md", "code-review.md", "security-review.md",
+            "final-report.md", "delivery-audit.md",
+        ),
+    },
     "bug-fix": {
         "description": "Triage a defect, establish root cause, plan a minimal fix and prove the regression is covered.",
         "transitions": {
@@ -439,23 +544,36 @@ def advance(args: argparse.Namespace) -> None:
     for filename in definition["required"].get(current, ()):
         validate_artifact(directory, filename)
 
-    gate_artifact = definition["gates"].get(current)
-    if gate_artifact:
+    gate_definition = definition["gates"].get(current)
+    if gate_definition:
+        # Legacy workflows use a string artifact name and one shared rework path.
+        # Autonomous workflows use explicit pass/fail states and stage-specific invalidation.
+        if isinstance(gate_definition, str):
+            gate_artifact = gate_definition
+            pass_state = transitions[current]
+            fail_state = definition["rework_state"]
+            reset_artifacts = definition["rework_artifacts"]
+        else:
+            gate_artifact = gate_definition["artifact"]
+            pass_state = gate_definition["pass_state"]
+            fail_state = gate_definition["fail_state"]
+            reset_artifacts = gate_definition["reset_artifacts"]
+
         result = validate_result_artifact(directory, gate_artifact)
         if result == "FAIL":
-            archive_and_reset_artifacts(directory, definition["rework_artifacts"], f"{current.lower()}-failed")
-            next_state = definition["rework_state"]
-            data["state"] = next_state
+            archive_and_reset_artifacts(directory, reset_artifacts, f"{current.lower()}-failed")
+            data["state"] = fail_state
             add_history(
-                data, f"{current.lower()}_failed", current, next_state,
-                f"{gate_artifact} reported FAIL. Prior gate evidence was archived; rerun all gates after remediation.",
+                data, f"{current.lower()}_failed", current, fail_state,
+                f"{gate_artifact} reported FAIL. Prior evidence was archived; the owning phase must remediate and rerun affected gates.",
             )
             data["updatedAt"] = timestamp()
             write_state(directory, data)
-            print(f"{gate_artifact} reports FAIL; returned to {next_state}.")
+            print(f"{gate_artifact} reports FAIL; returned to {fail_state}.")
             return
-
-    next_state = transitions[current]
+        next_state = pass_state
+    else:
+        next_state = transitions[current]
     data["state"] = next_state
     add_history(data, "advanced", current, next_state, args.note.strip())
     data["updatedAt"] = timestamp()
