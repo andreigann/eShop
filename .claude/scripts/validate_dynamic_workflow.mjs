@@ -11,5 +11,6 @@ if (body === source) {
   throw new Error("Dynamic workflow metadata export was not found.");
 }
 
-new Function("args", "agent", "phase", body);
+const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+new AsyncFunction("args", "agent", "phase", body);
 console.log("Dynamic workflow body parsed successfully in workflow execution context.");
