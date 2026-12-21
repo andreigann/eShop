@@ -213,7 +213,7 @@ const bootstrap = await dispatch(
     "Requested work-item ID: " + proposedId,
     "Feature request: " + request,
     "Classify the request and verify it is a bounded feature request. If it is a bug, behavior-preserving refactor, material architecture change, materially ambiguous product requirement, or security/privacy decision that requires a human, return BLOCKED and explain the correct route/question.",
-    "Inspect git status and branch. Preserve all existing changes. If dirty, stop. On main/master/default branch only, create a local feature/<id> branch after confirming the tree is clean. Never push.",
+    "Inspect git status and branch. Preserve all existing changes. If dirty, stop. Continue only on a dedicated task branch with a recognized prefix (feature/, bugfix/, refactor/, architecture/). If on main/master/default or an agentic/ framework branch, create a new local feature/<id> branch from the current commit after confirming the tree is clean. If that local branch exists, choose a unique suffix; never switch to or overwrite it. Never push.",
     "Choose a unique work-item ID if the generated ID already exists. Initialize using workflow.py with --workflow autonomous-feature-development, then advance INTAKE to REQUIREMENTS_ANALYSIS. Verify status.",
     "Do not edit application code. Do not commit, push, create a pull request, merge, or deploy.",
     "Return structured JSON with status READY or BLOCKED, actual workItemId, branch, currentState, summary, and findings."
