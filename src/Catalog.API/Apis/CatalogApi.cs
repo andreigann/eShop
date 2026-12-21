@@ -27,7 +27,7 @@ public static class CatalogApi
         v2.MapGet("/items", GetAllItems)
             .WithName("ListItems-V2")
             .WithSummary("List catalog items")
-            .WithDescription("Get a paginated list of items in the catalog.")
+            .WithDescription("Get a paginated list of catalog items. Version 2 supports optional name, type, brand, minimum-price, and maximum-price filters.")
             .WithTags("Items");
         api.MapGet("/items/by", GetItemsByIds)
             .WithName("BatchGetItems")
@@ -120,21 +120,39 @@ public static class CatalogApi
     }
 
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
-    public static async Task<Ok<PaginatedItems<CatalogItem>>> GetAllItemsV1(
+    public static async Task<Results<Ok<PaginatedItems<CatalogItem>>, BadRequest<ProblemDetails>>> GetAllItemsV1(
         [AsParameters] PaginationRequest paginationRequest,
         [AsParameters] CatalogServices services)
     {
-        return await GetAllItems(paginationRequest, services, null, null, null);
+        return await GetAllItems(paginationRequest, services, null, null, null, null, null);
     }
 
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
-    public static async Task<Ok<PaginatedItems<CatalogItem>>> GetAllItems(
+    public static async Task<Results<Ok<PaginatedItems<CatalogItem>>, BadRequest<ProblemDetails>>> GetAllItems(
         [AsParameters] PaginationRequest paginationRequest,
         [AsParameters] CatalogServices services,
         [Description("The name of the item to return")] string? name,
         [Description("The types of items to return. Repeat the parameter to filter by multiple types.")] int[]? type,
-        [Description("The brands of items to return. Repeat the parameter to filter by multiple brands.")] int[]? brand)
+        [Description("The brands of items to return. Repeat the parameter to filter by multiple brands.")] int[]? brand,
+        [Description("The minimum item price to return, inclusive.")] decimal? minPrice,
+        [Description("The maximum item price to return, inclusive.")] decimal? maxPrice)
     {
+        if (minPrice is < 0m || maxPrice is < 0m)
+        {
+            return TypedResults.BadRequest<ProblemDetails>(new()
+            {
+                Detail = "Price filters must be zero or greater."
+            });
+        }
+
+        if (minPrice.HasValue && maxPrice.HasValue && minPrice.Value > maxPrice.Value)
+        {
+            return TypedResults.BadRequest<ProblemDetails>(new()
+            {
+                Detail = "The minimum price must be less than or equal to the maximum price."
+            });
+        }
+
         var pageSize = paginationRequest.PageSize;
         var pageIndex = paginationRequest.PageIndex;
 
@@ -151,6 +169,14 @@ public static class CatalogApi
         if (brand is { Length: > 0 })
         {
             root = root.Where(c => brand.Contains(c.CatalogBrandId));
+        }
+        if (minPrice.HasValue)
+        {
+            root = root.Where(c => c.Price >= minPrice.Value);
+        }
+        if (maxPrice.HasValue)
+        {
+            root = root.Where(c => c.Price <= maxPrice.Value);
         }
 
         var totalItems = await root

@@ -504,4 +504,107 @@ public sealed class CatalogApiTests : IClassFixture<CatalogApiFixture>
         Assert.Empty(result!.Data);
         Assert.Equal(1000, result.PageIndex);
     }
+
+    [Fact]
+    public async Task GetCatalogItemsFiltersByInclusivePriceRange()
+    {
+        using var httpClient = CreateHttpClient(new ApiVersion(2.0));
+
+        var response = await httpClient.GetAsync(
+            "/api/catalog/items?minPrice=89.99&maxPrice=109.99&pageSize=200",
+            TestContext.Current.CancellationToken);
+
+        response.EnsureSuccessStatusCode();
+
+        var result = await response.Content.ReadFromJsonAsync<PaginatedItems<CatalogItem>>(
+            _jsonSerializerOptions,
+            TestContext.Current.CancellationToken)
+            ?? throw new InvalidOperationException("The catalog response body was empty.");
+
+        Assert.True(result.Count > 0);
+        Assert.Contains(result.Data, item => item.Id == 1); // Upper boundary: 109.99
+        Assert.Contains(result.Data, item => item.Id == 2); // Lower boundary: 89.99
+        Assert.All(result.Data, item => Assert.InRange(item.Price, 89.99m, 109.99m));
+        Assert.Equal(result.Count, (long)result.Data.Count());
+    }
+
+    [Fact]
+    public async Task GetCatalogItemsSupportsMinimumAndMaximumPriceIndependently()
+    {
+        using var httpClient = CreateHttpClient(new ApiVersion(2.0));
+        var cancellationToken = TestContext.Current.CancellationToken;
+
+        var minimumResponse = await httpClient.GetAsync(
+            "/api/catalog/items?minPrice=299.99&pageSize=200",
+            cancellationToken);
+        minimumResponse.EnsureSuccessStatusCode();
+
+        var minimumResult = await minimumResponse.Content.ReadFromJsonAsync<PaginatedItems<CatalogItem>>(
+            _jsonSerializerOptions, cancellationToken)
+            ?? throw new InvalidOperationException("The minimum-price response body was empty.");
+
+        Assert.Contains(minimumResult.Data, item => item.Id == 5);
+        Assert.All(minimumResult.Data, item => Assert.True(item.Price >= 299.99m));
+
+        var maximumResponse = await httpClient.GetAsync(
+            "/api/catalog/items?maxPrice=59.99&pageSize=200",
+            cancellationToken);
+        maximumResponse.EnsureSuccessStatusCode();
+
+        var maximumResult = await maximumResponse.Content.ReadFromJsonAsync<PaginatedItems<CatalogItem>>(
+            _jsonSerializerOptions, cancellationToken)
+            ?? throw new InvalidOperationException("The maximum-price response body was empty.");
+
+        Assert.Contains(maximumResult.Data, item => item.Id == 10);
+        Assert.All(maximumResult.Data, item => Assert.True(item.Price <= 59.99m));
+    }
+
+    [Fact]
+    public async Task GetCatalogItemsCombinesPriceRangeWithNameFilter()
+    {
+        using var httpClient = CreateHttpClient(new ApiVersion(2.0));
+
+        var response = await httpClient.GetAsync(
+            "/api/catalog/items?name=Wanderer&minPrice=109.99&maxPrice=109.99",
+            TestContext.Current.CancellationToken);
+
+        response.EnsureSuccessStatusCode();
+
+        var result = await response.Content.ReadFromJsonAsync<PaginatedItems<CatalogItem>>(
+            _jsonSerializerOptions,
+            TestContext.Current.CancellationToken)
+            ?? throw new InvalidOperationException("The filtered catalog response body was empty.");
+
+        var item = Assert.Single(result.Data);
+        Assert.Equal(1, item.Id);
+        Assert.Equal(109.99m, item.Price);
+        Assert.Equal(1, result.Count);
+    }
+
+    [Theory]
+    [InlineData("minPrice=-0.01")]
+    [InlineData("maxPrice=-0.01")]
+    public async Task GetCatalogItemsRejectsNegativePriceBounds(string priceFilter)
+    {
+        using var httpClient = CreateHttpClient(new ApiVersion(2.0));
+
+        var response = await httpClient.GetAsync(
+            $"/api/catalog/items?{priceFilter}",
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task GetCatalogItemsRejectsAnInvertedPriceRange()
+    {
+        using var httpClient = CreateHttpClient(new ApiVersion(2.0));
+
+        var response = await httpClient.GetAsync(
+            "/api/catalog/items?minPrice=120&maxPrice=100",
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
 }
