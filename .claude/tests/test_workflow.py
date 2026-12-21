@@ -147,6 +147,45 @@ class WorkflowTests(unittest.TestCase):
         with self.assertRaises(workflow.WorkflowError):
             self.advance()
 
+    def test_architecture_change_approval_binds_both_design_artifacts(self):
+        work_id = "approval-hash"
+        workflow.init_work_item(argparse.Namespace(
+            id=work_id,
+            title="Architecture approval hash",
+            description="Verify the architecture and ADR are both included in approval evidence.",
+            workflow="architecture-change",
+        ))
+        directory = self.items_dir / work_id
+
+        workflow.advance(argparse.Namespace(id=work_id, note="intake"))
+        (directory / "architecture-assessment.md").write_text(
+            "# Assessment\n\nRepository evidence and alternatives examined.\n",
+            encoding="utf-8",
+        )
+        workflow.advance(argparse.Namespace(id=work_id, note="assessment"))
+        (directory / "architecture.md").write_text(
+            "# Architecture\n\nApproved service and contract proposal.\n",
+            encoding="utf-8",
+        )
+        (directory / "adr.md").write_text(
+            "# ADR\n\nContext, decision, alternatives, consequences.\n",
+            encoding="utf-8",
+        )
+        workflow.advance(argparse.Namespace(id=work_id, note="ADR draft"))
+        workflow.approve(argparse.Namespace(
+            id=work_id,
+            stage="architecture",
+            decision="approve",
+            by="Unit-test approver",
+            note="Both artifacts reviewed.",
+        ))
+        (directory / "adr.md").write_text(
+            "# ADR\n\nChanged after approval.\n",
+            encoding="utf-8",
+        )
+        with self.assertRaises(workflow.WorkflowError):
+            workflow.advance(argparse.Namespace(id=work_id, note="tamper check"))
+
     def test_not_run_is_not_accepted_as_a_result(self):
         data = self.state()
         data["state"] = "TESTING"
