@@ -1,0 +1,109 @@
+"""Unit tests for the eShop workflow CLI using only Python's standard library."""
+
+import argparse
+import importlib.util
+import tempfile
+import unittest
+from pathlib import Path
+
+SOURCE = Path(__file__).resolve().parents[1] / "scripts" / "workflow.py"
+SPEC = importlib.util.spec_from_file_location("eshop_workflow", SOURCE)
+workflow = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(workflow)
+
+
+class WorkflowTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.workflow_dir = self.root / ".claude"
+        self.items_dir = self.workflow_dir / "work-items"
+        self.items_dir.mkdir(parents=True)
+        workflow.ROOT = self.root
+        workflow.WORK_ITEMS_DIR = self.items_dir
+        workflow.TEMPLATES_DIR = SOURCE.parents[1] / "templates"
+        self.work_id = "test-feature"
+        workflow.init_work_item(argparse.Namespace(
+            id=self.work_id,
+            title="Test feature",
+            description="A test feature request",
+        ))
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    @property
+    def item_dir(self):
+        return self.items_dir / self.work_id
+
+    def advance(self):
+        workflow.advance(argparse.Namespace(id=self.work_id, note="unit test"))
+
+    def write(self, name, content):
+        (self.item_dir / name).write_text(content, encoding="utf-8")
+
+    def state(self):
+        return workflow.read_state(self.item_dir)
+
+    def test_requires_artifact_and_human_approval(self):
+        self.advance()
+        with self.assertRaises(workflow.WorkflowError):
+            self.advance()
+
+        requirements = "# Requirements\n\nAC-1: The behavior is testable.\n"
+        self.write("requirements.md", requirements)
+        self.advance()
+        with self.assertRaises(workflow.WorkflowError):
+            self.advance()
+
+        workflow.approve(argparse.Namespace(
+            id=self.work_id,
+            stage="requirements",
+            decision="approve",
+            by="Test approver",
+            note="Approved in unit test",
+        ))
+        self.write("requirements.md", requirements + "Changed after approval.\n")
+        with self.assertRaises(workflow.WorkflowError):
+            self.advance()
+
+        self.write("requirements.md", requirements)
+        self.advance()
+        self.assertEqual(self.state()["state"], "ARCHITECTURE_DESIGN")
+
+    def test_failed_validation_returns_to_implementation(self):
+        data = self.state()
+        data["state"] = "TESTING"
+        workflow.write_state(self.item_dir, data)
+        self.write("test-results.md", "Result: FAIL\n\nA test failed.\n")
+        self.advance()
+        self.assertEqual(self.state()["state"], "IMPLEMENTATION")
+
+    def test_not_run_is_not_accepted_as_a_result(self):
+        data = self.state()
+        data["state"] = "TESTING"
+        workflow.write_state(self.item_dir, data)
+        self.write("test-results.md", "Result: NOT_RUN\n\nTests have not run.\n")
+        with self.assertRaises(workflow.WorkflowError):
+            self.advance()
+
+    def test_rejected_requirement_returns_to_analysis(self):
+        self.advance()
+        self.write("requirements.md", "# Requirements\n\nAC-1: Testable outcome.\n")
+        self.advance()
+        workflow.approve(argparse.Namespace(
+            id=self.work_id,
+            stage="requirements",
+            decision="reject",
+            by="Test approver",
+            note="Clarify scope",
+        ))
+        self.assertEqual(self.state()["state"], "REQUIREMENTS_ANALYSIS")
+        self.assertEqual(
+            self.state()["approvals"]["requirements"]["decision"],
+            "reject",
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
