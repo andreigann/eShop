@@ -41,7 +41,7 @@ From the repository root, start Claude Code and invoke the matching skill, for e
 | templates/ | Standardized work-item artifacts |
 | scripts/ | Deterministic workflow state and approval CLI |
 | registry/ | Machine-readable inventory of agents and workflows |
-| tests/ | Unit and lifecycle tests for the workflow engine |
+| tests/ | Python state-machine tests and Node orchestration control-flow tests |
 | work-items/ | Durable records, evidence, and approval history |
 | decisions/ | Architecture Decision Records |
 
@@ -64,9 +64,13 @@ Record a human decision only after the user has explicitly approved or rejected 
 
     python3 .claude/scripts/workflow.py approve --id add-wishlist --stage requirements --decision approve --by "Human approver" --note "Requirements accepted"
 
-Run the full Python test suite:
+Run the workflow state-machine tests:
 
     python3 -m unittest discover -s .claude/tests -v
+
+Run the autonomous orchestration control-flow tests:
+
+    node --test .claude/tests/test_orchestration.mjs
 
 Validate the agent registry:
 
