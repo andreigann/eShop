@@ -3,15 +3,20 @@
   "repository": "andreigann/eShop",
   "agents": [
     {"name": "requirements-analyst", "path": ".claude/agents/requirements-analyst.md", "phases": ["REQUIREMENTS_ANALYSIS"]},
-    {"name": "solution-architect", "path": ".claude/agents/solution-architect.md", "phases": ["ARCHITECTURE_DESIGN"]},
-    {"name": "planner", "path": ".claude/agents/planner.md", "phases": ["PLANNING"]},
+    {"name": "solution-architect", "path": ".claude/agents/solution-architect.md", "phases": ["ARCHITECTURE_DESIGN", "ARCHITECTURE_ASSESSMENT", "ADR_DRAFT"]},
+    {"name": "planner", "path": ".claude/agents/planner.md", "phases": ["PLANNING", "FIX_PLANNING", "MIGRATION_PLANNING"]},
     {"name": "dotnet-engineer", "path": ".claude/agents/dotnet-engineer.md", "phases": ["IMPLEMENTATION"]},
-    {"name": "qa-engineer", "path": ".claude/agents/qa-engineer.md", "phases": ["TESTING"]},
+    {"name": "qa-engineer", "path": ".claude/agents/qa-engineer.md", "phases": ["TESTING", "REGRESSION_TESTING", "VALIDATION"]},
     {"name": "code-reviewer", "path": ".claude/agents/code-reviewer.md", "phases": ["CODE_REVIEW"]},
-    {"name": "security-reviewer", "path": ".claude/agents/security-reviewer.md", "phases": ["SECURITY_REVIEW"]}
+    {"name": "security-reviewer", "path": ".claude/agents/security-reviewer.md", "phases": ["SECURITY_REVIEW"]},
+    {"name": "bug-investigator", "path": ".claude/agents/bug-investigator.md", "phases": ["TRIAGE", "ROOT_CAUSE_ANALYSIS"]},
+    {"name": "refactoring-architect", "path": ".claude/agents/refactoring-architect.md", "phases": ["BASELINE_ASSESSMENT", "REFACTOR_DESIGN"]}
   ],
   "workflows": [
-    {"name": "feature-development", "path": ".claude/workflows/feature-development.md", "skill": ".claude/skills/feature-development/SKILL.md", "status": "implemented"}
+    {"name": "feature-development", "path": ".claude/workflows/feature-development.md", "skill": ".claude/skills/feature-development/SKILL.md", "status": "implemented"},
+    {"name": "bug-fix", "path": ".claude/workflows/bug-fix.md", "skill": ".claude/skills/bug-fix/SKILL.md", "status": "implemented"},
+    {"name": "refactoring", "path": ".claude/workflows/refactoring.md", "skill": ".claude/skills/refactoring/SKILL.md", "status": "implemented"},
+    {"name": "architecture-change", "path": ".claude/workflows/architecture-change.md", "skill": ".claude/skills/architecture-change/SKILL.md", "status": "implemented"}
   ],
   "workflowCli": ".claude/scripts/workflow.py",
   "templatesDirectory": ".claude/templates",
