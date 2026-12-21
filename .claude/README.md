@@ -46,7 +46,7 @@ Run the workflow CLI unit tests:
 
     python3 -m unittest discover -s .claude/tests -v
 
-The init command creates the work-item directory, copies artifact templates, and records the initial request. The advance command enforces sequential transitions and validates required artifacts. The approve command records a named human decision, binds it to the approved artifact's SHA-256 hash, and sends rejected work back to the corresponding authoring phase.
+The init command creates the work-item directory, copies artifact templates, and records the initial request. The advance command enforces sequential transitions and validates required artifacts. The approve command records a named human decision and binds it to the approved artifact's SHA-256 hash. Rejected approvals invalidate downstream artifacts and approvals. Failed test or review gates archive prior gate evidence under evidence-history/ and reset gate reports, so stale PASS results cannot be reused after rework.
 
 ## Important boundaries
 
