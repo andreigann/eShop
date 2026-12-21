@@ -68,7 +68,7 @@ class WorkflowTests(unittest.TestCase):
                 artifact = gate["artifact"] if isinstance(gate, dict) else gate
                 self.assertIn(artifact, definition["templates"])
                 if isinstance(gate, dict):
-                    self.assertIn(gate["pass_state"], transitions.values() | {"COMPLETED"})
+                    self.assertIn(gate["pass_state"], set(transitions.values()) | {"COMPLETED"})
                     self.assertIn(gate["fail_state"], transitions)
                     for reset_artifact in gate["reset_artifacts"]:
                         self.assertIn(reset_artifact, definition["templates"])
