@@ -63,9 +63,15 @@ class WorkflowTests(unittest.TestCase):
                 self.assertIn(approval["return_state"], transitions)
                 for artifact in approval["artifacts"]:
                     self.assertIn(artifact, definition["templates"])
-            for state_name, artifact in definition["gates"].items():
+            for state_name, gate in definition["gates"].items():
                 self.assertIn(state_name, transitions)
+                artifact = gate["artifact"] if isinstance(gate, dict) else gate
                 self.assertIn(artifact, definition["templates"])
+                if isinstance(gate, dict):
+                    self.assertIn(gate["pass_state"], transitions.values() | {"COMPLETED"})
+                    self.assertIn(gate["fail_state"], transitions)
+                    for reset_artifact in gate["reset_artifacts"]:
+                        self.assertIn(reset_artifact, definition["templates"])
             for required_artifacts in definition["required"].values():
                 for artifact in required_artifacts:
                     self.assertIn(artifact, definition["templates"])
@@ -129,8 +135,9 @@ class WorkflowTests(unittest.TestCase):
                         note="Approval behavior exercised by automated test.",
                     ))
 
-                gate_artifact = definition["gates"].get(current)
-                if gate_artifact:
+                gate_definition = definition["gates"].get(current)
+                if gate_definition:
+                    gate_artifact = gate_definition["artifact"] if isinstance(gate_definition, dict) else gate_definition
                     self.write_for(directory, gate_artifact, "Result: PASS\n\nAutomated workflow-engine smoke-test evidence.\n")
 
                 workflow.advance(argparse.Namespace(id=work_id, note="automated workflow smoke test"))
@@ -140,6 +147,67 @@ class WorkflowTests(unittest.TestCase):
 
     def write_for(self, directory, filename, content):
         (directory / filename).write_text(content, encoding="utf-8")
+
+    def test_autonomous_feature_workflow_has_no_human_approval_gates(self):
+        definition = workflow.WORKFLOWS["autonomous-feature-development"]
+        self.assertEqual(definition["approvals"], {})
+        self.assertEqual(definition["gates"]["REQUIREMENTS_VALIDATION"]["pass_state"], "ARCHITECTURE_DESIGN")
+        self.assertEqual(definition["gates"]["REQUIREMENTS_VALIDATION"]["fail_state"], "REQUIREMENTS_ANALYSIS")
+
+    def test_autonomous_validation_failure_returns_to_owning_phase_and_archives_evidence(self):
+        work_id = "autonomous-requirements"
+        workflow.init_work_item(argparse.Namespace(
+            id=work_id,
+            title="Autonomous requirements gate",
+            description="Exercise autonomous validation and remediation.",
+            workflow="autonomous-feature-development",
+        ))
+        directory = self.items_dir / work_id
+
+        workflow.advance(argparse.Namespace(id=work_id, note="intake"))
+        requirements = "# Requirements\n\nAC-1: The requirement has observable outcomes.\n"
+        (directory / "requirements.md").write_text(requirements, encoding="utf-8")
+        workflow.advance(argparse.Namespace(id=work_id, note="requirements drafted"))
+        self.assertEqual(workflow.read_state(directory)["state"], "REQUIREMENTS_VALIDATION")
+
+        failure = "Result: FAIL\n\n## Findings\n- Acceptance criteria are not independently verifiable.\n"
+        (directory / "requirements-review.md").write_text(failure, encoding="utf-8")
+        workflow.advance(argparse.Namespace(id=work_id, note="independent validation"))
+        self.assertEqual(workflow.read_state(directory)["state"], "REQUIREMENTS_ANALYSIS")
+        self.assertEqual(
+            (directory / "requirements-review.md").read_text(encoding="utf-8").splitlines()[0],
+            "Result: NOT_RUN",
+        )
+        archived = list((directory / "evidence-history").rglob("requirements-review.md"))
+        self.assertEqual(len(archived), 1)
+        self.assertEqual(archived[0].read_text(encoding="utf-8"), failure)
+        self.assertEqual(
+            (directory / "architecture.md").read_text(encoding="utf-8"),
+            (workflow.TEMPLATES_DIR / "architecture.md").read_text(encoding="utf-8"),
+        )
+
+    def test_autonomous_validation_pass_advances_to_explicit_pass_state(self):
+        work_id = "autonomous-requirements-pass"
+        workflow.init_work_item(argparse.Namespace(
+            id=work_id,
+            title="Autonomous requirements pass",
+            description="Exercise autonomous PASS routing.",
+            workflow="autonomous-feature-development",
+        ))
+        directory = self.items_dir / work_id
+
+        workflow.advance(argparse.Namespace(id=work_id, note="intake"))
+        (directory / "requirements.md").write_text(
+            "# Requirements\n\nAC-1: A measurable user outcome is delivered.\n",
+            encoding="utf-8",
+        )
+        workflow.advance(argparse.Namespace(id=work_id, note="requirements drafted"))
+        (directory / "requirements-review.md").write_text(
+            "Result: PASS\n\n## Findings\nNo blocking requirements findings.\n",
+            encoding="utf-8",
+        )
+        workflow.advance(argparse.Namespace(id=work_id, note="requirements independently validated"))
+        self.assertEqual(workflow.read_state(directory)["state"], "ARCHITECTURE_DESIGN")
 
     def test_requires_artifact_and_human_approval(self):
         self.advance()
