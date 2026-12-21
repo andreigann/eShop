@@ -607,4 +607,25 @@ public sealed class CatalogApiTests : IClassFixture<CatalogApiFixture>
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
+
+    [Fact]
+    public async Task GetCatalogItemsV1DoesNotApplyV2PriceFilters()
+    {
+        using var httpClient = CreateHttpClient(new ApiVersion(1.0));
+
+        var response = await httpClient.GetAsync(
+            "/api/catalog/items?minPrice=299.99&pageSize=200",
+            TestContext.Current.CancellationToken);
+
+        response.EnsureSuccessStatusCode();
+
+        var result = await response.Content.ReadFromJsonAsync<PaginatedItems<CatalogItem>>(
+            _jsonSerializerOptions,
+            TestContext.Current.CancellationToken)
+            ?? throw new InvalidOperationException("The v1 catalog response body was empty.");
+
+        // minPrice is a v2-only filter; v1 must continue to return lower-priced items.
+        Assert.Contains(result.Data, item => item.Id == 2);
+    }
+
 }
