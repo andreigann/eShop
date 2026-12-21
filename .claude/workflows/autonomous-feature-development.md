@@ -44,7 +44,7 @@ This workflow is autonomous for well-specified, bounded feature requests. The re
 Autonomy is bounded:
 
 - The bootstrap agent refuses a dirty working tree rather than stashing, resetting, or overwriting user work.
-- If invoked on the default branch, it creates a local `feature/<work-item-id>` branch. It does not push the branch.
+- If invoked on the default branch or an agentic/framework branch, it creates a local `feature/<work-item-id>` branch from the current commit. It continues in place only when already on a dedicated task branch (`feature/`, `bugfix/`, `refactor/`, or `architecture/`). It does not push the branch.
 - A defect, behavior-preserving refactor, or material system-architecture change is routed to its dedicated workflow.
 - Material product, privacy, authorization, compatibility, data-retention, or architecture decisions that cannot be derived from the request and repository evidence produce a BLOCKED result with specific questions.
 - Claude Code dynamic workflows do not support interactive user input in the middle of a run. The orchestrator therefore stops safely when clarification or an explicit permission decision is required.
