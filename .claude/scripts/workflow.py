@@ -149,6 +149,9 @@ def validate_artifact(directory: Path, filename: str) -> str:
     content = path.read_text(encoding="utf-8").strip()
     if not content:
         raise WorkflowError(f"Required artifact is empty: {path.relative_to(ROOT)}")
+    template = TEMPLATES_DIR / filename
+    if template.is_file() and content == template.read_text(encoding="utf-8").strip():
+        raise WorkflowError(f"Artifact is still the untouched template: {path.relative_to(ROOT)}")
     lowered = content.lower()
     unresolved = ("{{", "}}", "tbd", "todo: fill", "[replace", "not_run")
     if any(marker in lowered for marker in unresolved):
