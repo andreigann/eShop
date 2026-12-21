@@ -237,17 +237,17 @@ class WorkflowTests(unittest.TestCase):
 
             if gate_state == "FINAL_AUDIT":
                 (directory / "final-report.md").write_text(
-                    "# Final Report\\n\\nEvidence summary for gate failure test.\\n",
+                    "# Final Report\n\nEvidence summary for gate failure test.\n",
                     encoding="utf-8",
                 )
 
             for filename in gate["reset_artifacts"]:
                 (directory / filename).write_text(
-                    f"# Historical {filename}\\n\\nPrior evidence for {gate_state}.\\n",
+                    f"# Historical {filename}\n\nPrior evidence for {gate_state}.\n",
                     encoding="utf-8",
                 )
             (directory / gate["artifact"]).write_text(
-                "Result: FAIL\\n\\n## Findings\\nA blocking issue was detected.\\n",
+                "Result: FAIL\n\n## Findings\nA blocking issue was detected.\n",
                 encoding="utf-8",
             )
 
