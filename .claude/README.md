@@ -6,11 +6,9 @@ This directory contains the repository's Claude Code configuration and the workf
 
 From the repository root, start Claude Code and invoke:
 
-```text
-/feature-development <feature request>
-```
+    /feature-development <feature request>
 
-The feature workflow creates a durable work item under `.claude/work-items/<id>/`, then guides the work through requirements, architecture, planning, implementation, testing, independent reviews, and human approval.
+The feature workflow creates a durable work item under .claude/work-items/<id>/, then guides the work through requirements, architecture, planning, implementation, testing, independent reviews, and human approval.
 
 The first use should be tested on a small, low-risk feature before adopting it for production changes.
 
@@ -18,27 +16,37 @@ The first use should be tested on a small, low-risk feature before adopting it f
 
 | Directory | Purpose |
 |---|---|
-| `agents/` | Specialized Claude Code subagents |
-| `skills/` | Invocable workflows and reusable engineering procedures |
-| `rules/` | Always-on and path-scoped engineering rules |
-| `workflows/` | Canonical process definitions and gate criteria |
-| `templates/` | Standardized work-item artifacts |
-| `scripts/` | Deterministic workflow state and approval CLI |
-| `registry/` | Machine-readable inventory of agents and workflows |
-| `work-items/` | Durable records, evidence, and approval history for each task |
+| agents/ | Specialized Claude Code subagents |
+| skills/ | Invocable workflows and reusable engineering procedures |
+| rules/ | Always-on and path-scoped engineering rules |
+| workflows/ | Canonical process definitions and gate criteria |
+| templates/ | Standardized work-item artifacts |
+| scripts/ | Deterministic workflow state and approval CLI |
+| registry/ | Machine-readable inventory of agents and workflows |
+| tests/ | Unit tests for the workflow CLI |
+| work-items/ | Durable records, evidence, and approval history for each task |
 
 ## Workflow CLI
 
-The state machine is implemented with Python's standard library; no package installation is required.
+The state machine uses Python's standard library; no third-party package installation is required.
 
-```bash
-python3 .claude/scripts/workflow.py init --id add-order-note --title "Add order note"
-python3 .claude/scripts/workflow.py status --id add-order-note
-python3 .claude/scripts/workflow.py advance --id add-order-note
-python3 .claude/scripts/workflow.py approve --id add-order-note --stage requirements --decision approve --by "Approver name"
-```
+    python3 .claude/scripts/workflow.py init --id add-order-note --title "Add order note"
+    python3 .claude/scripts/workflow.py advance --id add-order-note
+    # Fill requirements.md with the requirements artifact.
+    python3 .claude/scripts/workflow.py advance --id add-order-note
+    # Stop at REQUIREMENTS_APPROVAL and obtain an affirmative human decision.
+    python3 .claude/scripts/workflow.py approve --id add-order-note --stage requirements --decision approve --by "Human approver"
+    python3 .claude/scripts/workflow.py advance --id add-order-note
 
-Run `python3 .claude/scripts/workflow.py --help` for all commands. `init` creates the work-item directory, copies the artifact templates, and records the initial request. `advance` enforces sequential transitions and validates required artifacts. `approve` records a named human decision and sends rejected work back to the corresponding authoring phase.
+Run the CLI help for all commands:
+
+    python3 .claude/scripts/workflow.py --help
+
+Run the workflow CLI unit tests:
+
+    python3 -m unittest discover -s .claude/tests -v
+
+The init command creates the work-item directory, copies artifact templates, and records the initial request. The advance command enforces sequential transitions and validates required artifacts. The approve command records a named human decision, binds it to the approved artifact's SHA-256 hash, and sends rejected work back to the corresponding authoring phase.
 
 ## Important boundaries
 
@@ -50,4 +58,4 @@ Run `python3 .claude/scripts/workflow.py --help` for all commands. `init` create
 
 ## Compatibility
 
-Subagents use Claude Code's project-level `.claude/agents/*.md` format. Skills use `.claude/skills/<skill-name>/SKILL.md`. These files follow Claude Code's documented YAML frontmatter conventions; consult the current Claude Code documentation when adding newer configuration fields.
+Subagents use Claude Code's project-level .claude/agents/*.md format. Skills use .claude/skills/<skill-name>/SKILL.md. These files follow Claude Code's documented YAML frontmatter conventions; consult the current Claude Code documentation when adding newer configuration fields.
