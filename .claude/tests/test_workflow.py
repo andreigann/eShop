@@ -2,6 +2,7 @@
 
 import argparse
 import importlib.util
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -44,6 +45,49 @@ class WorkflowTests(unittest.TestCase):
 
     def state(self):
         return workflow.read_state(self.item_dir)
+
+    def test_workflow_definitions_and_registry_are_consistent(self):
+        for workflow_name, definition in workflow.WORKFLOWS.items():
+            transitions = definition["transitions"]
+            state = "INTAKE"
+            visited = []
+            while state in transitions:
+                self.assertNotIn(state, visited, f"Cycle in {workflow_name} at {state}")
+                visited.append(state)
+                state = transitions[state]
+            self.assertEqual(state, "COMPLETED", workflow_name)
+            self.assertEqual(set(visited), set(transitions), workflow_name)
+
+            for approval in definition["approvals"].values():
+                self.assertIn(approval["state"], transitions)
+                self.assertIn(approval["return_state"], transitions)
+                for artifact in approval["artifacts"]:
+                    self.assertIn(artifact, definition["templates"])
+            for state_name, artifact in definition["gates"].items():
+                self.assertIn(state_name, transitions)
+                self.assertIn(artifact, definition["templates"])
+            for required_artifacts in definition["required"].values():
+                for artifact in required_artifacts:
+                    self.assertIn(artifact, definition["templates"])
+
+        repository_root = SOURCE.parents[2]
+        registry_path = SOURCE.parents[1] / "registry" / "registry.json"
+        registry = json.loads(registry_path.read_text(encoding="utf-8"))
+        self.assertEqual(
+            {item["name"] for item in registry["workflows"]},
+            set(workflow.WORKFLOWS),
+        )
+        for collection in ("agents", "workflows"):
+            for item in registry[collection]:
+                self.assertTrue(
+                    (repository_root / item["path"]).is_file(),
+                    f"Missing registry path: {item['path']}",
+                )
+                if collection == "workflows":
+                    self.assertTrue(
+                        (repository_root / item["skill"]).is_file(),
+                        f"Missing skill path: {item['skill']}",
+                    )
 
     def test_all_workflow_types_complete_with_required_artifacts_and_approvals(self):
         for workflow_name, definition in workflow.WORKFLOWS.items():
