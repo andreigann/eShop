@@ -87,7 +87,7 @@ The autonomous workflow:
 - Reworks failed gates automatically, with three attempts for each analysis/validation pair and three implementation/review rounds.
 - Stops with BLOCKED rather than inventing answers when scope, risk, or permissions require human input.
 
-Dynamic workflows require a Claude Code runtime with dynamic workflow support enabled. They do not accept interactive user input mid-run; a clarification requirement ends the run safely and is returned as a blocker. If a run is interrupted, use the same Claude Code session and its workflow resume controls.
+Dynamic workflows require a Claude Code runtime with dynamic workflow support enabled. They do not accept interactive user input mid-run; a clarification requirement ends the run safely and is returned as a blocker. A paused/stopped in-progress run can be resumed from `/workflows` in the same session. A run that has already returned BLOCKED is complete as an orchestration invocation; inspect its work item and continue manually from the owning phase rather than rerunning the slash command with the same ID.
 
 This autonomous workflow never commits, pushes, opens a PR, merges, deploys, performs shared-environment operations, or bypasses tool permissions. Completion means the autonomous evidence gates passed, not that the change was released.
 
