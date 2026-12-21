@@ -85,6 +85,23 @@ function outcome(result) {
   };
 }
 
+function requireState(result, expectedState, stageLabel) {
+  const normalized = outcome(result);
+  if (normalized.currentState !== expectedState) {
+    return {
+      ...normalized,
+      status: "BLOCKED",
+      summary: stageLabel + " did not leave the workflow in the expected state.",
+      findings: [
+        ...(normalized.findings || []),
+        "Expected workflow state: " + expectedState,
+        "Actual workflow state: " + normalized.currentState
+      ]
+    };
+  }
+  return result;
+}
+
 function stopResult(result, workItemId, branch) {
   const normalized = outcome(result);
   return {
@@ -111,7 +128,7 @@ function stagePrompt(role, workItemId, request, attempt, feedback) {
   ].join("\n\n");
 }
 
-async function authorAndValidate(workItemId, request, authorType, reviewerType, authorLabel, reviewerLabel, authorRole, reviewerRole, priorFeedback) {
+async function authorAndValidate(workItemId, request, authorType, reviewerType, authorLabel, reviewerLabel, authorRole, reviewerRole, authorState, validationState, passState, failState, priorFeedback) {
   let feedback = priorFeedback || [];
   for (let attempt = 1; attempt <= MAX_ANALYSIS_ATTEMPTS; attempt++) {
     const authorResult = await dispatch(
@@ -121,6 +138,10 @@ async function authorAndValidate(workItemId, request, authorType, reviewerType, 
     );
     if (isBlocked(authorResult) || authorResult.status !== "READY") {
       return { result: authorResult, passed: false };
+    }
+    const verifiedAuthor = requireState(authorResult, validationState, authorLabel);
+    if (verifiedAuthor !== authorResult) {
+      return { result: verifiedAuthor, passed: false };
     }
 
     const reviewerResult = await dispatch(
@@ -133,7 +154,17 @@ async function authorAndValidate(workItemId, request, authorType, reviewerType, 
       return { result: reviewerResult, passed: false };
     }
     if (reviewerResult.status === "PASS") {
+      const verifiedPass = requireState(reviewerResult, passState, reviewerLabel);
+      if (verifiedPass !== reviewerResult) {
+        return { result: verifiedPass, passed: false };
+      }
       return { result: reviewerResult, passed: true };
+    }
+    if (reviewerResult.status === "FAIL") {
+      const verifiedFail = requireState(reviewerResult, failState, reviewerLabel);
+      if (verifiedFail !== reviewerResult) {
+        return { result: verifiedFail, passed: false };
+      }
     }
     if (reviewerResult.status !== "FAIL") {
       return {
@@ -153,7 +184,7 @@ async function authorAndValidate(workItemId, request, authorType, reviewerType, 
       status: "BLOCKED",
       summary: "The analysis/approval loop reached its bounded retry limit. The work item remains at the owning authoring phase.",
       workItemId,
-      currentState: "REVIEW_REWORK_REQUIRED",
+      currentState: authorState,
       findings: feedback
     },
     passed: false
@@ -191,6 +222,8 @@ const bootstrap = await dispatch(
 if (isBlocked(bootstrap) || bootstrap.status !== "READY" || !bootstrap.workItemId) {
   return stopResult(bootstrap, proposedId, "");
 }
+const verifiedBootstrap = requireState(bootstrap, "REQUIREMENTS_ANALYSIS", "Bootstrap");
+if (verifiedBootstrap !== bootstrap) return stopResult(verifiedBootstrap, proposedId, "");
 const workItemId = bootstrap.workItemId;
 const branch = bootstrap.branch || "";
 
@@ -200,7 +233,7 @@ const requirements = await authorAndValidate(
   "requirements-analyst", "requirements-reviewer",
   "Draft requirements", "Independent requirements validation",
   "Produce requirements.md", "Validate requirements.md independently",
-  []
+  "REQUIREMENTS_ANALYSIS", "REQUIREMENTS_VALIDATION", "ARCHITECTURE_DESIGN", "REQUIREMENTS_ANALYSIS", []
 );
 if (!requirements.passed) return stopResult(requirements.result, workItemId, branch);
 
@@ -210,7 +243,7 @@ const architecture = await authorAndValidate(
   "solution-architect", "architecture-reviewer",
   "Design architecture", "Independent architecture validation",
   "Produce architecture.md", "Validate architecture.md against the repository and requirements",
-  []
+  "ARCHITECTURE_DESIGN", "ARCHITECTURE_VALIDATION", "PLANNING", "ARCHITECTURE_DESIGN", []
 );
 if (!architecture.passed) return stopResult(architecture.result, workItemId, branch);
 
@@ -220,7 +253,7 @@ const planning = await authorAndValidate(
   "planner", "plan-reviewer",
   "Create implementation plan", "Independent plan validation",
   "Produce plan.md", "Validate plan.md against requirements and architecture",
-  []
+  "PLANNING", "PLAN_VALIDATION", "IMPLEMENTATION", "PLANNING", []
 );
 if (!planning.passed) return stopResult(planning.result, workItemId, branch);
 
@@ -236,6 +269,8 @@ for (let round = 1; round <= MAX_IMPLEMENTATION_ROUNDS; round++) {
   if (isBlocked(implementer) || implementer.status !== "READY") {
     return stopResult(implementer, workItemId, branch);
   }
+  const verifiedImplementation = requireState(implementer, "TESTING", "Implementation");
+  if (verifiedImplementation !== implementer) return stopResult(verifiedImplementation, workItemId, branch);
 
   const qa = await dispatch(
     "qa-engineer",
@@ -243,6 +278,9 @@ for (let round = 1; round <= MAX_IMPLEMENTATION_ROUNDS; round++) {
     stagePrompt("Run focused and repository-supported tests; write test-results.md with exact commands, outputs, exit codes, test counts, and skipped checks. Advance through the workflow CLI. The result is PASS only if the relevant evidence supports it.", workItemId, request, round, implementationFeedback)
   );
   if (isBlocked(qa)) return stopResult(qa, workItemId, branch);
+  const qaExpectedState = qa.status === "PASS" ? "CODE_REVIEW" : "IMPLEMENTATION";
+  const verifiedQa = requireState(qa, qaExpectedState, "QA");
+  if (verifiedQa !== qa) return stopResult(verifiedQa, workItemId, branch);
   if (qa.status === "FAIL") {
     implementationFeedback = qa.findings || [qa.summary || "QA reported FAIL."];
     continue;
@@ -257,6 +295,9 @@ for (let round = 1; round <= MAX_IMPLEMENTATION_ROUNDS; round++) {
     stagePrompt("Independently review the actual diff against the approved requirements, architecture and plan. Write code-review.md and advance through the workflow CLI. Do not implement fixes.", workItemId, request, round, implementationFeedback)
   );
   if (isBlocked(codeReview)) return stopResult(codeReview, workItemId, branch);
+  const codeReviewExpectedState = codeReview.status === "PASS" ? "SECURITY_REVIEW" : "IMPLEMENTATION";
+  const verifiedCodeReview = requireState(codeReview, codeReviewExpectedState, "Code review");
+  if (verifiedCodeReview !== codeReview) return stopResult(verifiedCodeReview, workItemId, branch);
   if (codeReview.status === "FAIL") {
     implementationFeedback = codeReview.findings || [codeReview.summary || "Code review reported FAIL."];
     continue;
@@ -271,6 +312,9 @@ for (let round = 1; round <= MAX_IMPLEMENTATION_ROUNDS; round++) {
     stagePrompt("Independently assess the changed implementation for security and privacy risks. Write security-review.md and advance through the workflow CLI. Do not implement fixes.", workItemId, request, round, implementationFeedback)
   );
   if (isBlocked(securityReview)) return stopResult(securityReview, workItemId, branch);
+  const securityExpectedState = securityReview.status === "PASS" ? "FINAL_AUDIT" : "IMPLEMENTATION";
+  const verifiedSecurity = requireState(securityReview, securityExpectedState, "Security review");
+  if (verifiedSecurity !== securityReview) return stopResult(verifiedSecurity, workItemId, branch);
   if (securityReview.status === "FAIL") {
     implementationFeedback = securityReview.findings || [securityReview.summary || "Security review reported FAIL."];
     continue;
@@ -294,6 +338,8 @@ for (let round = 1; round <= MAX_IMPLEMENTATION_ROUNDS; round++) {
   if (isBlocked(report) || report.status !== "READY") {
     return stopResult(report, workItemId, branch);
   }
+  const verifiedReport = requireState(report, "FINAL_AUDIT", "Final report");
+  if (verifiedReport !== report) return stopResult(verifiedReport, workItemId, branch);
 
   const audit = await dispatch(
     "delivery-auditor",
@@ -305,6 +351,9 @@ for (let round = 1; round <= MAX_IMPLEMENTATION_ROUNDS; round++) {
     ].join("\n\n")
   );
   if (isBlocked(audit)) return stopResult(audit, workItemId, branch);
+  const auditExpectedState = audit.status === "COMPLETED" ? "COMPLETED" : "IMPLEMENTATION";
+  const verifiedAudit = requireState(audit, auditExpectedState, "Delivery audit");
+  if (verifiedAudit !== audit) return stopResult(verifiedAudit, workItemId, branch);
   if (audit.status === "COMPLETED" && audit.currentState === "COMPLETED") {
     return {
       status: "COMPLETED",
