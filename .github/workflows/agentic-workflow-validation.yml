@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: agentic-workflow-validation-\${{ github.ref }}
+  group: agentic-workflow-validation-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
