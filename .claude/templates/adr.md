@@ -5,16 +5,16 @@
 - Owners: Decision owners
 
 ## Context
-Describe the forces and constraints that require a decision.
+{{CONTEXT_AND_CONSTRAINTS}}
 
 ## Decision
-State the selected approach.
+{{SELECTED_APPROACH}}
 
 ## Alternatives considered
-Describe alternatives and why they were not selected.
+{{ALTERNATIVES_AND_RATIONALE}}
 
 ## Consequences
-Describe positive, negative, and neutral consequences, including migration and operational impacts.
+{{POSITIVE_NEGATIVE_AND_NEUTRAL_CONSEQUENCES}}
 
 ## References
-Link relevant work items, design documents, and code.
+{{RELATED_WORK_ITEMS_DESIGNS_AND_CODE}}
