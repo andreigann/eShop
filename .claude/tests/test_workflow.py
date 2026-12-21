@@ -79,10 +79,12 @@ class WorkflowTests(unittest.TestCase):
         repository_root = SOURCE.parents[2]
         registry_path = SOURCE.parents[1] / "registry" / "registry.json"
         registry = json.loads(registry_path.read_text(encoding="utf-8"))
-        self.assertEqual(
-            {item["name"] for item in registry["workflows"]},
-            set(workflow.WORKFLOWS),
+        registered_workflows = {item["name"] for item in registry["workflows"]}
+        registered_workflows.update(
+            item["engineWorkflow"] for item in registry.get("orchestrators", [])
         )
+        self.assertEqual(registered_workflows, set(workflow.WORKFLOWS))
+
         for collection in ("agents", "workflows"):
             for item in registry[collection]:
                 self.assertTrue(
@@ -94,6 +96,15 @@ class WorkflowTests(unittest.TestCase):
                         (repository_root / item["skill"]).is_file(),
                         f"Missing skill path: {item['skill']}",
                     )
+
+        registered_agents = {item["name"] for item in registry["agents"]}
+        for orchestrator in registry.get("orchestrators", []):
+            self.assertTrue((repository_root / orchestrator["path"]).is_file())
+            self.assertTrue((repository_root / orchestrator["definition"]).is_file())
+            self.assertEqual(orchestrator["runtime"], "claude-code-dynamic-workflow")
+            self.assertEqual(orchestrator["engineWorkflow"], "autonomous-feature-development")
+            self.assertTrue(set(orchestrator["agents"]).issubset(registered_agents))
+
 
     def test_all_workflow_types_complete_with_required_artifacts_and_approvals(self):
         for workflow_name, definition in workflow.WORKFLOWS.items():
