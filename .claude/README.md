@@ -22,6 +22,10 @@ From the repository root, start Claude Code and invoke the matching skill, for e
     /refactoring Reduce duplication in catalog query handlers without changing behavior
     /architecture-change Introduce a new service boundary for pricing
 
+## Tutorials
+
+- [Feature development tutorial](tutorials/feature-development.md) — end-to-end guide covering phases, artifacts, approvals, CLI usage, and rework behavior.
+
 ## Components
 
 | Directory | Purpose |
