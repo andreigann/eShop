@@ -118,8 +118,8 @@ function stopResult(result, workItemId, branch) {
     ...normalized,
     workItemId: normalized.workItemId || workItemId,
     branch: normalized.branch || branch,
-    resumable: true,
-    nextAction: "Inspect the current workflow status and archived evidence. Resume the workflow in the same Claude Code session or start a new run with the existing work item only after reviewing its state."
+    resumable: false,
+    nextAction: "This invocation ended at a deliberate blocker. Inspect the work item and current state, resolve the blocker, then continue manually from the owning phase with its specialist agent and workflow CLI. Do not rerun this command with the same work-item ID; a new invocation initializes a new work item. Paused/stopped dynamic runs can be resumed separately from /workflows in the same Claude Code session."
   };
 }
 
