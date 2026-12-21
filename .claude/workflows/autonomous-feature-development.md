@@ -75,7 +75,9 @@ A maximum retry count prevents unbounded loops. When exhausted, the dynamic work
 python3 .claude/scripts/workflow.py status --id <work-item-id>
 ```
 
-Do not manually edit `workflow.json`. To resume, inspect the current state and evidence first; then restart the workflow with the existing work item only after confirming the prior attempt is understood. Dynamic-workflow result caching/resume behavior is scoped to the Claude Code session.
+Do not manually edit `workflow.json`. A run that has returned BLOCKED is complete as an orchestration invocation; it is not automatically resumable by invoking the same slash command again. Resolve the blocker, then continue manually from the current owning phase with the appropriate specialist agent and workflow CLI, or create a new work item that explicitly references the previous one. An explicitly reused work-item ID is rejected rather than overwritten.
+
+This differs from a dynamic workflow that is paused, stopped, or interrupted while still running. Those runs can be resumed from `/workflows` in the same Claude Code session; the runtime reuses completed agent results where possible.
 
 ## Invocation
 
