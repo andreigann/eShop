@@ -27,6 +27,7 @@ From the repository root, start Claude Code and invoke the matching skill, for e
 ## Tutorials
 
 - [Feature development tutorial](tutorials/feature-development.md) — end-to-end guide covering phases, artifacts, approvals, CLI usage, and rework behavior.
+- [Autonomous feature development tutorial](tutorials/autonomous-feature-development.md) — end-to-end guide covering orchestration, agents, artifacts, monitoring, retries, blockers, and recovery.
 
 - [Autonomous feature workflow](workflows/autonomous-feature-development.md) — agent orchestration lifecycle, autonomy policy, retry behavior, and operational limits.
 
