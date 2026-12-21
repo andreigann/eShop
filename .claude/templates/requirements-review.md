@@ -1,0 +1,21 @@
+Result: NOT_RUN
+
+# Independent Requirements Review
+
+## Request and artifact reviewed
+{{REQUEST_AND_REQUIREMENTS_VERSION}}
+
+## Findings
+{{BLOCKING_AND_NONBLOCKING_FINDINGS_WITH_EVIDENCE}}
+
+## Acceptance-criteria quality
+{{TRACEABILITY_TESTABILITY_COMPLETENESS_AND_EDGE_CASE_ASSESSMENT}}
+
+## Scope and assumptions
+{{SCOPE_BOUNDARIES_ASSUMPTIONS_AND_UNRESOLVED_AMBIGUITIES}}
+
+## Required corrections
+{{CONCRETE_CHANGES_REQUIRED_OR_NONE}}
+
+## Overall result
+{{RATIONALE_FOR_PASS_OR_FAIL}}
