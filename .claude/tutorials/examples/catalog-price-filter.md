@@ -74,6 +74,7 @@ The functional tests should cover:
 - minimum-only and maximum-only requests;
 - composition with the existing name filter;
 - negative minimum and maximum values;
+- v1 remains unfiltered by the v2-only query parameters;
 - an inverted range.
 
 Run the focused functional suite from the repository root:
