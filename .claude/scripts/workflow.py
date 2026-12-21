@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 import re
+import shutil
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -60,6 +61,32 @@ GATE_ARTIFACTS = {
     "TESTING": "test-results.md",
     "CODE_REVIEW": "code-review.md",
     "SECURITY_REVIEW": "security-review.md",
+}
+
+INVALIDATION_ON_REJECT = {
+    "requirements": (
+        "architecture.md", "plan.md", "implementation-summary.md",
+        "test-results.md", "code-review.md", "security-review.md", "final-report.md",
+    ),
+    "architecture": (
+        "plan.md", "implementation-summary.md", "test-results.md",
+        "code-review.md", "security-review.md", "final-report.md",
+    ),
+    "plan": (
+        "implementation-summary.md", "test-results.md",
+        "code-review.md", "security-review.md", "final-report.md",
+    ),
+    "release": (
+        "implementation-summary.md", "test-results.md",
+        "code-review.md", "security-review.md", "final-report.md",
+    ),
+}
+
+APPROVALS_INVALIDATED_BY_REJECTION = {
+    "requirements": ("architecture", "plan", "release"),
+    "architecture": ("plan", "release"),
+    "plan": ("release",),
+    "release": (),
 }
 
 
@@ -138,6 +165,22 @@ def validate_result_artifact(directory: Path, filename: str) -> str:
             f"Found: {first_line!r}"
         )
     return first_line.split(":", 1)[1].strip()
+
+
+def archive_and_reset_artifacts(directory: Path, filenames: tuple[str, ...], reason: str) -> None:
+    """Preserve prior evidence, then restore downstream artifacts to clean templates."""
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    archive_dir = directory / "evidence-history" / f"{stamp}-{reason}"
+    archive_dir.mkdir(parents=True, exist_ok=True)
+
+    for filename in filenames:
+        source = directory / filename
+        template = TEMPLATES_DIR / filename
+        if not template.is_file():
+            raise WorkflowError(f"Required template not found: {template.relative_to(ROOT)}")
+        if source.is_file():
+            shutil.copy2(source, archive_dir / filename)
+        shutil.copy2(template, source)
 
 
 def init_work_item(args: argparse.Namespace) -> None:
@@ -234,6 +277,16 @@ def approve(args: argparse.Namespace) -> None:
     }
     data.setdefault("approvals", {})[args.stage] = record
     if args.decision == "reject":
+        archive_and_reset_artifacts(directory, INVALIDATION_ON_REJECT[args.stage], f"{args.stage}-rejected")
+        for downstream_stage in APPROVALS_INVALIDATED_BY_REJECTION[args.stage]:
+            previous_approval = data.get("approvals", {}).get(downstream_stage)
+            if previous_approval and previous_approval.get("decision") == "approve":
+                previous_approval["decision"] = "invalidated"
+                previous_approval["invalidatedAt"] = timestamp()
+                previous_approval["note"] = (
+                    previous_approval.get("note", "") + " Invalidated by rejected "
+                    + args.stage + " approval."
+                ).strip()
         data["state"] = stage["return_state"]
         add_history(data, f"{args.stage}_rejected", current, data["state"], args.note.strip())
     else:
@@ -283,9 +336,14 @@ def advance(args: argparse.Namespace) -> None:
         filename = GATE_ARTIFACTS[current]
         result = validate_result_artifact(directory, filename)
         if result == "FAIL":
+            archive_and_reset_artifacts(
+                directory,
+                ("test-results.md", "code-review.md", "security-review.md", "final-report.md"),
+                f"{current.lower()}-failed",
+            )
             data["state"] = "IMPLEMENTATION"
             add_history(data, f"{current.lower()}_failed", current, "IMPLEMENTATION",
-                        f"{filename} reported FAIL. Remediation is required.")
+                        f"{filename} reported FAIL. Prior gate evidence was archived; rerun all gates after remediation.")
             data["updatedAt"] = timestamp()
             write_state(directory, data)
             print(f"{filename} reports FAIL; returned to IMPLEMENTATION.")
