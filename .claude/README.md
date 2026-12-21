@@ -1,16 +1,26 @@
 # Agentic Development for eShop
 
-This directory contains the repository's Claude Code configuration and the workflow-driven SDLC framework. Keep agent definitions, skills, rules, workflows, templates, scripts, registries, and generated work-item records inside this directory.
+This directory contains the repository's Claude Code configuration and workflow-driven SDLC framework. Keep agent definitions, skills, rules, workflow definitions, templates, scripts, registries, tests, and generated work-item records inside this directory.
+
+## Workflow selection
+
+| Request type | Skill | Purpose |
+|---|---|---|
+| New or changed user-visible behavior | /feature-development | Requirements, architecture, plan, implementation and validation |
+| Existing behavior is wrong | /bug-fix | Triage, reproduction, root-cause analysis, minimal correction and regression |
+| Internal structure changes without behavior change | /refactoring | Baseline, behavior-preserving design, incremental refactor and regression |
+| Material service/system architecture decision | /architecture-change | Architecture assessment, ADR, migration plan and rollout validation |
+
+Do not use a refactoring to introduce new behavior. Route behavior changes through feature development. Use architecture-change when service boundaries, contracts, data ownership, runtime topology, or system-wide decisions materially change.
 
 ## Quick start
 
-From the repository root, start Claude Code and invoke:
+From the repository root, start Claude Code and invoke the matching skill, for example:
 
-    /feature-development <feature request>
-
-The feature workflow creates a durable work item under .claude/work-items/<id>/, then guides the work through requirements, architecture, planning, implementation, testing, independent reviews, and human approval.
-
-The first use should be tested on a small, low-risk feature before adopting it for production changes.
+    /feature-development Add product wishlist functionality
+    /bug-fix Basket total is incorrect when a discount is applied
+    /refactoring Reduce duplication in catalog query handlers without changing behavior
+    /architecture-change Introduce a new service boundary for pricing
 
 ## Components
 
@@ -18,35 +28,55 @@ The first use should be tested on a small, low-risk feature before adopting it f
 |---|---|
 | agents/ | Specialized Claude Code subagents |
 | skills/ | Invocable workflows and reusable engineering procedures |
-| rules/ | Always-on and path-scoped engineering rules |
+| rules/ | Engineering constraints |
 | workflows/ | Canonical process definitions and gate criteria |
 | templates/ | Standardized work-item artifacts |
 | scripts/ | Deterministic workflow state and approval CLI |
 | registry/ | Machine-readable inventory of agents and workflows |
-| tests/ | Unit tests for the workflow CLI |
-| work-items/ | Durable records, evidence, and approval history for each task |
+| tests/ | Unit and lifecycle tests for the workflow engine |
+| work-items/ | Durable records, evidence, and approval history |
+| decisions/ | Architecture Decision Records |
 
 ## Workflow CLI
 
 The state machine uses Python's standard library; no third-party package installation is required.
 
-    python3 .claude/scripts/workflow.py init --id add-order-note --title "Add order note"
-    python3 .claude/scripts/workflow.py advance --id add-order-note
-    # Fill requirements.md with the requirements artifact.
-    python3 .claude/scripts/workflow.py advance --id add-order-note
-    # Stop at REQUIREMENTS_APPROVAL and obtain an affirmative human decision.
-    python3 .claude/scripts/workflow.py approve --id add-order-note --stage requirements --decision approve --by "Human approver"
-    python3 .claude/scripts/workflow.py advance --id add-order-note
+Initialize a work item:
 
-Run the CLI help for all commands:
+    python3 .claude/scripts/workflow.py init --workflow feature-development --id add-wishlist --title "Add product wishlist"
 
-    python3 .claude/scripts/workflow.py --help
+Supported workflow names are feature-development, bug-fix, refactoring, and architecture-change. The default is feature-development.
 
-Run the workflow CLI unit tests:
+Inspect status and advance one validated state at a time:
+
+    python3 .claude/scripts/workflow.py status --id add-wishlist
+    python3 .claude/scripts/workflow.py advance --id add-wishlist
+
+Record a human decision only after the user has explicitly approved or rejected the artifact:
+
+    python3 .claude/scripts/workflow.py approve --id add-wishlist --stage requirements --decision approve --by "Human approver" --note "Requirements accepted"
+
+Run the full Python test suite:
 
     python3 -m unittest discover -s .claude/tests -v
 
-The init command creates the work-item directory, copies artifact templates, and records the initial request. The advance command enforces sequential transitions and rejects untouched templates or unresolved {{PLACEHOLDER}} markers. Test, code-review, and security-review artifacts must begin with Result: PASS or Result: FAIL. The approve command records a named human decision and binds it to the approved artifact's SHA-256 hash. Rejected approvals invalidate downstream artifacts and approvals. Failed test or review gates archive prior gate evidence under evidence-history/ and reset gate reports, so stale PASS results cannot be reused after rework.
+Validate the agent registry:
+
+    python3 -m json.tool .claude/registry/registry.json
+
+## Evidence and gate behavior
+
+Each work item is stored under .claude/work-items/<id>/. Its workflow.json records the workflow type, current state, timestamps, transitions, and approval records.
+
+The CLI:
+- Enforces state transitions for the selected workflow.
+- Rejects missing, untouched, or unresolved-template artifacts.
+- Requires Result: PASS or Result: FAIL for test and review gates.
+- Binds human approvals to SHA-256 hashes of all approved artifact files.
+- Archives old gate evidence and resets downstream gate reports after failures.
+- Archives and invalidates downstream artifacts/approvals when an upstream decision is rejected.
+
+A failed test or review returns work to implementation. After remediation, every affected validation and review gate must run again; old PASS reports cannot be reused.
 
 ## Important boundaries
 
@@ -55,7 +85,4 @@ The init command creates the work-item directory, copies artifact templates, and
 - No workflow state implies permission to push, merge, deploy, or modify cloud resources.
 - Never store secrets or production data in work-item artifacts.
 - Do not use this framework to bypass the repository's contribution process.
-
-## Compatibility
-
-Subagents use Claude Code's project-level .claude/agents/*.md format. Skills use .claude/skills/<skill-name>/SKILL.md. These files follow Claude Code's documented YAML frontmatter conventions; consult the current Claude Code documentation when adding newer configuration fields.
+- Completion means the workflow's evidence and human approvals are complete; it does not mean the change is merged or deployed.
