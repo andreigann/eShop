@@ -32,6 +32,8 @@ From the repository root, start Claude Code and invoke the matching skill, for e
 
 - [Feature development tutorial](tutorials/feature-development.md) — end-to-end guide covering phases, artifacts, approvals, CLI usage, and rework behavior.
 - [Autonomous feature development tutorial](tutorials/autonomous-feature-development.md) — end-to-end guide covering orchestration, agents, artifacts, monitoring, retries, blockers, and recovery.
+- [Product wishlist example](tutorials/examples/product-wishlist.md) — MAUI UI, MVVM, local persistence, and validation walkthrough.
+- [Product wishlist work item](work-items/product-wishlist-reference/) — retrospective reference artifacts; not a live Dynamic Workflow transcript.
 
 - [Autonomous feature workflow](workflows/autonomous-feature-development.md) — agent orchestration lifecycle, autonomy policy, retry behavior, and operational limits.
 

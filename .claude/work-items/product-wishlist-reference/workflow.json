@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "product-wishlist-reference",
+  "title": "Add a device-local product wishlist to the MAUI client",
+  "description": "Add save/remove wishlist action to product details, a Wishlist tab, local Preferences persistence for catalog item IDs, and unit tests.",
+  "workflowType": "autonomous-feature-development",
+  "createdAt": "2026-12-22T00:00:00Z",
+  "updatedAt": "2026-12-22T00:00:00Z",
+  "state": "INTAKE",
+  "approvals": {},
+  "history": [
+    {
+      "at": "2026-12-22T00:00:00Z",
+      "event": "reference_snapshot_created",
+      "from": "",
+      "to": "INTAKE",
+      "note": "Artifacts describe code already committed to the demo branch. The Claude Code Dynamic Workflow runtime, specialist authors/reviewers, Python workflow CLI, tests, and gate transitions were not executed."
+    }
+  ],
+  "recordType": "reference-snapshot",
+  "executionStatus": "NOT_EXECUTED",
+  "executionEvidence": {
+    "dynamicWorkflowRuntime": "NOT_INVOKED",
+    "specialistAgents": "NOT_INVOKED",
+    "reviewerAgents": "NOT_INVOKED",
+    "workflowCli": "NOT_INVOKED",
+    "autonomousGateResults": "NOT_RUN",
+    "unitTests": "NOT_RUN",
+    "platformBuild": "NOT_RUN",
+    "manualUiTest": "NOT_RUN",
+    "humanApprovals": []
+  }
+}
