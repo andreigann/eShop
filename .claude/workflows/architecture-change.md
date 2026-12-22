@@ -3,6 +3,10 @@
 ## Objective
 Make a material architectural decision explicit, reviewable, and migratable, with an approved ADR and a safe implementation/rollout plan.
 
+## Workspace policy
+
+Architecture assessment, ADR, migration plan, approvals, and workflow evidence are authoritative only in the primary workspace. Implementation is serial by default. Parallelize only migration/code tasks that are independent, have disjoint ownership, and can start from the same clean primary HEAD. Use parallel-dotnet-engineer in native isolated worktrees and pass the approved ADR, architecture, migration plan excerpt, and required context explicitly. Register, review, export, and integrate accepted patches into the primary workspace with .claude/scripts/workspace.py. Run validation, security review, and code review only after integration, against the same combined primary diff and approved ADR. See .claude/rules/workspaces.md and /workspace-management.
+
 ## Lifecycle
 INTAKE -> ARCHITECTURE_ASSESSMENT -> ADR_DRAFT -> ARCHITECTURE_APPROVAL -> MIGRATION_PLANNING -> PLAN_APPROVAL -> IMPLEMENTATION -> VALIDATION -> SECURITY_REVIEW -> CODE_REVIEW -> FINAL_APPROVAL -> COMPLETED.
 

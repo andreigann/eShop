@@ -39,6 +39,15 @@ Do not use Refactoring to smuggle in new behavior. If a refactor requires behavi
 - A failed validation/review gate returns work to implementation and invalidates stale downstream evidence.
 - Reviewers must not implement fixes or approve their own work.
 
+## Workspace isolation
+- Keep one primary workflow workspace per work item. It owns all requirements, design, plan, approval, workflow, implementation, test, review, and final-report artifacts.
+- Initialize its workspace registry after creating the work item: python3 .claude/scripts/workspace.py init --id <id> --path "$PWD".
+- Use the existing feature worktree as primary, or start Claude Code with claude --worktree <work-item-id> when the entire work item needs isolation from the developer checkout.
+- Parallel implementation is optional and limited to independent, non-overlapping tasks after plan approval. Use parallel-dotnet-engineer, which has native isolation: worktree. Keep analysts, architects, planners, QA, and reviewers in the primary workspace.
+- Project settings set worktree.baseRef=head so isolated workers derive from the active primary HEAD. Do not assign workers from a dirty code baseline or when their tasks depend on other workers' uncommitted changes. Pass approved artifact excerpts explicitly; do not assume generated work-item files exist in isolated worktrees.
+- Register each returned worker worktree, capture its diff, inspect and export the patch, and integrate it using .claude/scripts/workspace.py. Run QA and both independent reviews only after all accepted patches are integrated in the primary workspace.
+- Read .claude/rules/workspaces.md and use /workspace-management for the complete registration and integration procedure. The workspace CLI does not create, remove, commit, push, merge, or deploy. Existing authorization rules still apply.
+
 ## Repository validation commands
 Use the README as source of truth. Common documented commands include:
 - dotnet test --solution eShop.Web.slnf
