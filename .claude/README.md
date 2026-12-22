@@ -17,6 +17,22 @@ Do not use a refactoring to introduce new behavior. Route behavior changes throu
 
 The supervised feature workflow uses centralized **orchestration**: Claude Code running `/feature-development` coordinates specialist agents and phase order; the human controls progression at approval gates. `.claude/scripts/workflow.py` is the deterministic state/evidence authority, not the agent orchestrator. Agents return results to the coordinator; they do not trigger peers through an event bus. This is not choreography.
 
+## Workspace execution model
+
+Each work item has one primary workflow workspace, optionally created with Claude Code's native worktree support:
+
+    claude --worktree <work-item-id>
+
+An existing linked feature worktree can also be the primary workspace. Requirements, architecture, plan, approvals, workflow state, and final evidence stay in the primary workspace.
+
+Independent implementation tasks may use the isolated parallel-dotnet-engineer agent. Its native worktree is based on the active local HEAD because .claude/settings.json sets worktree.baseRef to head. Analysis, architecture, planning, QA, and review agents remain in the primary workspace. Do not parallelize tasks that overlap, depend on uncommitted changes, or require a shared working baseline.
+
+After creating a work item, initialize its workspace registry:
+
+    python3 .claude/scripts/workspace.py init --id <work-item-id> --path "$PWD"
+
+The /workspace-management skill documents worker registration, hand-off, patch export, hash verification, and integration. The workspace CLI does not create or remove worktrees, and it never commits or pushes. Worktree directories are ignored by Git through the root .gitignore.
+
 ## Quick start
 
 From the repository root, start Claude Code and invoke the matching skill, for example:
@@ -41,9 +57,9 @@ From the repository root, start Claude Code and invoke the matching skill, for e
 | rules/ | Engineering constraints |
 | workflows/ | Canonical process definitions and gate criteria |
 | templates/ | Standardized work-item artifacts |
-| scripts/ | Deterministic workflow state and approval CLI |
-| registry/ | Machine-readable inventory of agents and workflows |
-| tests/ | Unit and lifecycle tests for the workflow engine |
+| scripts/ | Deterministic workflow state, approval CLI, and Git worktree workspace manager |
+| registry/ | Machine-readable inventory of agents, workflows, and workspace tooling |
+| tests/ | Unit/lifecycle tests for the workflow engine and workspace manager |
 | work-items/ | Durable records, evidence, and approval history |
 | decisions/ | Architecture Decision Records |
 

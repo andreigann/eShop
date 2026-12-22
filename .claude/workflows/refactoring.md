@@ -3,6 +3,10 @@
 ## Objective
 Improve maintainability, modularity, or performance while preserving the agreed external behavior and compatibility contract.
 
+## Workspace policy
+
+Keep the baseline, behavior invariants, architecture, plan, workflow state, and final evidence in one primary workspace. Refactoring is serial by default. Parallelize only approved transformations with disjoint file ownership and no dependency on another worker's uncommitted edits; use parallel-dotnet-engineer in separate native worktrees and pass baseline.md, architecture.md, and the relevant plan excerpt explicitly. Register, inspect, export, and integrate patches into the primary workspace with .claude/scripts/workspace.py. Run regression/performance comparisons and both independent reviews against the integrated primary diff. See .claude/rules/workspaces.md and /workspace-management.
+
 ## Lifecycle
 INTAKE -> BASELINE_ASSESSMENT -> REFACTOR_DESIGN -> DESIGN_APPROVAL -> PLANNING -> PLAN_APPROVAL -> IMPLEMENTATION -> REGRESSION_TESTING -> CODE_REVIEW -> SECURITY_REVIEW -> FINAL_APPROVAL -> COMPLETED.
 

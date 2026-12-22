@@ -15,6 +15,7 @@ Execute the canonical process in `.claude/workflows/feature-development.md`. The
 4. Initialize the work item:
    ```bash
    python3 .claude/scripts/workflow.py init --id <id> --title "<title>" --description "<one-line request>"
+   python3 .claude/scripts/workspace.py init --id <id> --path "$PWD"
    ```
 5. Read the created `request.md` and templates. Advance from INTAKE to REQUIREMENTS_ANALYSIS.
 
@@ -44,10 +45,15 @@ For every phase, use the relevant specialist agent, inspect its findings, and wr
 - Record approval with `--stage plan`, then advance to IMPLEMENTATION.
 
 ### Implementation
-- Delegate bounded coding tasks to `dotnet-engineer`. Keep the main agent responsible for integration and coherence.
+- Use dotnet-engineer for serial work in the primary workspace.
+- When the approved plan contains independent tasks with disjoint file ownership, delegate bounded tasks to parallel-dotnet-engineer. Pass approved requirements, architecture and task-specific plan excerpts explicitly; do not assume generated work-item files exist in isolated worktrees.
+- Parallel workers must start from the same clean primary HEAD. Do not parallelize tasks that depend on uncommitted worker output or other uncommitted code in the primary workspace. Use serial implementation when dependencies or file overlap make isolation unsafe.
+- Register returned worktree paths, capture each hand-off, inspect the worker diff and tests, export its patch, and integrate accepted patches with .claude/scripts/workspace.py. Follow /workspace-management and .claude/rules/workspaces.md. Never let a worker write canonical workflow artifacts or advance workflow state.
+- Keep the main agent responsible for integration and coherence. If patch integration reports a conflict or stale base, stop and resolve it explicitly; do not force the patch.
+- After integration, inspect the combined primary diff and run all validation and reviews against that integrated workspace. Do not run QA or independent reviews on isolated worker branches.
 - Follow the approved plan. If implementation reveals a material scope or architecture change, stop and return to the relevant approval gate; do not silently change the approved design.
 - Add/update automated tests. Keep changes minimal and consistent with existing patterns.
-- Produce `implementation-summary.md` with changed files, behavior, tests added, migrations/configuration, and known limitations.
+- Produce implementation-summary.md from the integrated code, with changed files, behavior, tests added, migrations/configuration, and known limitations.
 - Advance to TESTING.
 
 ### Testing

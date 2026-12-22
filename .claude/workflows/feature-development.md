@@ -40,6 +40,16 @@ Choreography would mean agents independently subscribe to or emit events (for ex
 
 Centralized orchestration is intentional because human approval gates, ordered phases, and explicit rework paths need a single, inspectable control point. GitHub Actions and other external automation are not participants in the agent-to-agent control loop.
 
+## Workspace policy
+
+Each work item has one primary workflow workspace. Requirements, architecture, plan, approval records, workflow state, implementation summary, test results, reviews, and final report are authoritative only in that primary workspace.
+
+Implementation is serial in the primary workspace by default. After plan approval, the coordinator may use parallel-dotnet-engineer for independent code tasks with disjoint file ownership and no dependency on uncommitted outputs. The worker runs in a Claude Code native isolated worktree based on the primary workspace HEAD. The coordinator must pass approved artifact excerpts explicitly because work-item files in the primary workspace are not automatically present in an isolated worktree.
+
+Register each worker, inspect its exact diff and tests, export its changes, and integrate accepted patches into the primary workspace using .claude/scripts/workspace.py. Resolve stale-base and conflict errors explicitly; never force integration. The primary HEAD must remain stable while a parallel batch is being registered and its patches integrated. If a later task depends on an earlier uncommitted integration, use serial implementation or establish a new clean baseline.
+
+QA, code review, and security review run only after integration and must inspect the same combined primary diff. No isolated worker may write canonical workflow artifacts or advance workflow state. Full operating instructions live in .claude/rules/workspaces.md and the /workspace-management skill.
+
 ## Lifecycle
 
 | State | Owner | Required evidence to leave the state | Next state |
