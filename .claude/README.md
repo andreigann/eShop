@@ -14,6 +14,10 @@ This directory contains the repository's Claude Code configuration and workflow-
 
 Do not use a refactoring to introduce new behavior. Route behavior changes through feature development. Use architecture-change when service boundaries, contracts, data ownership, runtime topology, or system-wide decisions materially change.
 
+## Execution architecture
+
+The autonomous feature workflow uses centralized **orchestration**, not choreography. The Dynamic Workflow coordinator selects/invokes specialist agents and owns sequencing/retries; `.claude/scripts/workflow.py` independently validates state transitions and evidence. Agents return results to the coordinator rather than triggering each other through an event bus. Routine human approvals are replaced by reviewer agents and BLOCKED outcomes for unresolved material decisions.
+
 ## Quick start
 
 From the repository root, start Claude Code and invoke the matching skill, for example:
