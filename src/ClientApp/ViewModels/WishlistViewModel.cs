@@ -38,8 +38,12 @@ public partial class WishlistViewModel : ViewModelBase
                 return;
             }
 
-            var catalogItems = await _appEnvironmentService.CatalogService.GetCatalogAsync();
-            _items.ReloadData(catalogItems.Where(item => savedIds.Contains(item.Id)).ToArray());
+            // Fetch each saved item by ID rather than filtering the paged catalog list.
+            var savedItems = await Task.WhenAll(
+                savedIds.Select(id => _appEnvironmentService.CatalogService.GetCatalogItemAsync(id)));
+
+            var availableItems = savedItems.Where(item => item is not null);
+            _items.ReloadData(availableItems.OrderBy(item => item.Name).ToArray());
         });
     }
 

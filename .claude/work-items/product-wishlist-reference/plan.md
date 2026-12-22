@@ -12,7 +12,7 @@ Implement a device-local product wishlist in the MAUI client using existing MVVM
 2. Add `IWishlistService` and `WishlistService` with unique add/remove/contains/read operations and malformed-data recovery.
 3. Inject the wishlist service into `CatalogItemViewModel`; restore state on navigation and add a toggle command.
 4. Add a save/remove button to `CatalogItemView.xaml`.
-5. Add `WishlistViewModel` to read saved IDs and filter the current Catalog service data.
+5. Add `WishlistViewModel` to read saved IDs and fetch each saved product by ID with `GetCatalogItemAsync` (parallelized with `Task.WhenAll`) rather than filtering a paged catalog-list response.
 6. Add `WishlistView.xaml` and code-behind, reusing `ProductTemplate` and existing navigation.
 7. Add a Wishlist Shell tab and register the new service, view model, and view in `MauiProgram`.
 8. Add unit tests for service persistence, duplicate/removal/error handling, detail toggle/state restoration, and WishlistViewModel filtering/empty state.
@@ -29,7 +29,7 @@ Implement a device-local product wishlist in the MAUI client using existing MVVM
 
 - The MAUI XAML compiler may detect binding or resource issues not visible by source inspection.
 - Preferences are device-local and not user-scoped.
-- Current Catalog service paging may limit which saved products can be displayed if the catalog grows beyond its current page size.
+- Fetching each saved product individually creates one Catalog request per saved ID; use a batch lookup if wishlist usage grows.
 - Platform-specific Shell behavior should be checked on at least one supported device/emulator.
 
 ## Stop conditions

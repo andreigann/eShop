@@ -54,7 +54,7 @@ The Dynamic Workflow coordinator chooses the next agent and owns sequencing/retr
 ### MVVM and navigation
 
 - `CatalogItemViewModel` exposes `IsInWishlist`, a derived button label, and `ToggleWishlistCommand`.
-- `WishlistViewModel` loads saved IDs and filters the catalog items for the wishlist page.
+- `WishlistViewModel` loads saved IDs and fetches each saved product by ID through the existing Catalog service, so the wishlist is not constrained by the Catalog list page size.
 - `WishlistView` reuses the existing `ProductTemplate` and provides an empty state.
 - `AppShell.xaml` adds a Wishlist tab and `MauiProgram` registers the service, view model, and view.
 
