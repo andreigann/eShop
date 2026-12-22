@@ -147,6 +147,25 @@ class WorkspaceTests(unittest.TestCase):
                 id=self.work_id, agent_id="dotnet-api", by="test", note="hash guard"
             ))
 
+    def test_native_worktree_configuration_is_consistent(self):
+        repository_root = SOURCE.parents[2]
+        settings = json.loads(
+            (repository_root / ".claude" / "settings.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(settings["worktree"]["baseRef"], "head")
+        agent = (repository_root / ".claude" / "agents" / "parallel-dotnet-engineer.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("isolation: worktree", agent)
+        ignore = (repository_root / ".gitignore").read_text(encoding="utf-8")
+        self.assertIn(".claude/worktrees/", ignore)
+        registry = json.loads(
+            (repository_root / ".claude" / "registry" / "registry.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(registry["workspaceCli"], ".claude/scripts/workspace.py")
+        worker = next(item for item in registry["agents"] if item["name"] == "parallel-dotnet-engineer")
+        self.assertEqual(worker["isolation"], "worktree")
+
     def test_worker_must_not_commit(self):
         self.register()
         (self.worker / "existing.txt").write_text("worker change\n", encoding="utf-8")
