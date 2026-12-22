@@ -30,7 +30,7 @@ Parallelize only after the plan has been approved and only when tasks:
 
 Before initializing the workspace registry, inspect Git status. workspace.py init and register allow changes only under the current work item's own .claude/work-items/<id>/ directory; other uncommitted changes block isolated worker assignment. If the primary code baseline is dirty, use serial implementation in the primary workspace or establish a clean baseline through the normal, authorized Git process.
 
-The primary HEAD must remain unchanged while workers are being registered, exported, and integrated. If it changes, the workspace tool rejects the stale patch. A later parallel wave that depends on previously integrated but uncommitted code must run serially, or start from a newly established clean baseline.
+Register every worker for a parallel batch before integrating any worker patch. Registration checks that the primary code baseline is clean outside the work-item artifact directory, so registering another worker after the first patch has been integrated is intentionally rejected. Keep the primary HEAD unchanged throughout the batch. If it changes, the workspace tool rejects stale patches. A later parallel wave that depends on previously integrated but uncommitted code must run serially, or start from a newly established clean baseline.
 
 Work-item artifacts are maintained in the primary workspace and may be uncommitted. They are not assumed to exist in a worker's fresh worktree. Pass the approved requirements, architecture excerpts, task scope, acceptance criteria, and relevant plan section explicitly in the worker prompt.
 
