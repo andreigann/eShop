@@ -13,6 +13,10 @@ This directory contains the repository's Claude Code configuration and workflow-
 
 Do not use a refactoring to introduce new behavior. Route behavior changes through feature development. Use architecture-change when service boundaries, contracts, data ownership, runtime topology, or system-wide decisions materially change.
 
+## Execution architecture
+
+The supervised feature workflow is centrally orchestrated by Claude Code running `/feature-development`; human approval gates control progression. `workflow.py` validates state/evidence but does not invoke agents. Agents return results to the coordinator rather than triggering peers through events. This is orchestration, not choreography.
+
 ## Quick start
 
 From the repository root, start Claude Code and invoke the matching skill, for example:

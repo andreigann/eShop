@@ -51,6 +51,29 @@ The supervised workflow is intentionally interactive. Inspect each artifact and 
 
 A rejected requirements, architecture, or plan gate returns to that authoring phase. A failed test or review returns to implementation; after remediation, testing and both reviews must be repeated. A final rejection returns the work item to implementation. Old PASS evidence must not be reused after a change invalidates it.
 
+## Architecture pattern: supervised orchestration, not choreography
+
+This example follows the repository's **centralized orchestration** model. Claude Code running `/feature-development` coordinates the lifecycle and invokes the relevant specialist agent. The Python CLI validates process state and evidence; it does not choose or invoke agents. The human approver controls progression at the requirements, architecture, plan, and final approval gates.
+
+```text
+Human approvals
+      |
+Claude Code /feature-development coordinator
+      +--> Requirements Analyst
+      +--> Solution Architect
+      +--> Planner
+      +--> .NET Engineer -> QA -> Code Review -> Security Review
+      |
+      v
+Python workflow.py: state + evidence validation
+      |
+      +--> next permitted phase / rework
+```
+
+This is **not choreography**: agents do not independently publish/subscribe to lifecycle events or start one another. Each specialist returns its artifact/result to the coordinator; the coordinator checks the gate and asks for human approval where required. `workflow.py` is the state authority, not the agent orchestrator.
+
+Choreography could suit independent, event-driven side tasks, but it is not the control model used for this ordered feature lifecycle.
+
 ## Expected design for this feature
 
 The implementation should stay inside the existing Catalog API:
