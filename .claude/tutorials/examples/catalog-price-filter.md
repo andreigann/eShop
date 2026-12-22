@@ -51,6 +51,32 @@ The autonomous workflow runs bounded author/reviewer and implementation/review l
 
 The Python workflow engine is the state/evidence authority. A reviewer returning PASS is not sufficient by itself: the required artifact must exist and the state engine must accept it.
 
+## Architecture pattern: autonomous orchestration, not choreography
+
+This example follows the repository's **centralized orchestration** model. Claude Code's Dynamic Workflow coordinator (`autonomous-feature-development.js`) chooses and invokes specialist agents, checks their structured results, and decides whether to advance, retry, or return BLOCKED. The Python CLI (`workflow.py`) is the deterministic state/evidence authority, not the agent orchestrator.
+
+```text
+Dynamic Workflow coordinator
+      | invokes / sequences
+      v
+Requirements / Architecture / Plan author + reviewer agents
+      |
+Implementation -> QA -> Code Review -> Security Review -> Delivery Audit
+      | structured results
+      v
+Dynamic Workflow coordinator
+      | validates state through
+      v
+Python workflow.py
+      +--> next phase
+      +--> bounded retry / remediation
+      +--> BLOCKED
+```
+
+This is **not choreography**: the agents do not independently subscribe to events and trigger the next agent. Agent outputs return to the Dynamic Workflow coordinator, which owns ordering and retry policy. There is no peer-to-peer agent event bus or distributed state-transition ownership.
+
+Compared with the supervised example, the control pattern stays centralized; only the coordinator runtime and governance differ. Autonomous mode uses independent reviewer agents and bounded retries instead of routine human approval gates. Material unresolved decisions still stop the run for human input.
+
 ## Expected design for this feature
 
 The implementation should stay inside the existing Catalog API:
