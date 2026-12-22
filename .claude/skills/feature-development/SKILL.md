@@ -55,6 +55,7 @@ For every phase, use the relevant specialist agent, inspect its findings, and wr
 - Add/update automated tests. Keep changes minimal and consistent with existing patterns.
 - Produce implementation-summary.md from the integrated code, with changed files, behavior, tests added, migrations/configuration, and known limitations.
 - Advance to TESTING.
+
 ### Testing
 - Delegate test analysis/execution to `qa-engineer`.
 - Start with focused tests, then run relevant repository checks. The README documents `dotnet test --solution eShop.Web.slnf`; Playwright browser journeys use `npm ci`, `npx playwright install chromium`, and `npm run test:e2e`, and require a working container runtime.
