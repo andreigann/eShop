@@ -30,6 +30,7 @@ From the repository root, start Claude Code and invoke the matching skill, for e
 
 - [Feature development tutorial](tutorials/feature-development.md) — end-to-end guide covering phases, artifacts, approvals, CLI usage, and rework behavior.
 - [Catalog price-filter example](tutorials/examples/catalog-price-filter.md) — guided example of the same feature through the supervised approval gates.
+- [Catalog price-filter work item](work-items/catalog-price-range-reference/) — retrospective reference snapshot; the workflow and agents were not run.
 
 ## Components
 
