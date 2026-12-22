@@ -17,6 +17,47 @@ The existing `/feature-development` skill remains the supervised workflow with e
 
 The dynamic workflow script coordinates agents; it does not have direct file or shell access. Agents perform repository reads, writes, tests, and CLI transitions. Agent tool calls remain subject to the user's Claude Code permissions and sandboxing.
 
+## Control pattern: centralized orchestration, not choreography
+
+The autonomous feature workflow also uses **orchestration**, not choreography. The difference from the supervised approach is the coordinator runtime and approval policy—not the interaction pattern between agents.
+
+```text
+Claude Code Dynamic Workflow
+  autonomous-feature-development.js
+              | selects and invokes agents
+              v
+      Specialist subagents
+      + requirements analyst/reviewer
+      + solution architect/reviewer
+      + planner/reviewer
+      + implementer, QA, code reviewer, security reviewer
+      + delivery auditor
+              | structured results and artifacts
+              v
+      Dynamic Workflow coordinator
+              | asks state engine to validate/advance
+              v
+      Python workflow.py
+      state and evidence authority
+              | PASS / FAIL / BLOCKED routing
+              +--> next phase
+              +--> bounded retry / remediation
+              +--> BLOCKED for unresolved decisions
+```
+
+| Responsibility | Component |
+|---|---|
+| Agent orchestration | `.claude/workflows/autonomous-feature-development.js`; selects and invokes named subagents, sequences phases, interprets structured results, checks reported states, and runs bounded retries |
+| Process state and evidence | `.claude/scripts/workflow.py`; validates artifacts and legal transitions, routes PASS/FAIL outcomes, archives failed evidence, and records history |
+| Specialized work | Specialist subagents; inspect and modify repository files, execute tests, and produce independent review artifacts under their role/tool permissions |
+| Human governance | No routine approval gates; material decisions that cannot safely be derived from the request and repository evidence return BLOCKED for human resolution |
+
+The Python state engine is **not** the agent orchestrator. The Dynamic Workflow decides which agent to run and when; the Python engine is the deterministic state/evidence authority that accepts or rejects a transition. The coordinator also does not directly edit application files or execute shell commands; it delegates repository work to agents.
+
+Choreography would have agents react independently to published events, with no central component deciding which agent runs next. This implementation has no peer-to-peer agent event bus and no distributed lifecycle ownership: agent results are returned to the Dynamic Workflow coordinator, which decides the next action.
+
+Autonomous mode removes routine human approval checkpoints, but it does not remove centralized control. The coordinator still owns sequencing, gate evaluation, retry limits, and BLOCKED outcomes. This provides a single execution trace and bounded recovery path for a lifecycle whose phases have dependencies.
+
 ## Lifecycle
 
 | State | Owner | Gate/transition |
