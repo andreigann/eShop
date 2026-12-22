@@ -3,6 +3,10 @@
 ## Objective
 Resolve a reproducible defect with a minimal, evidence-based correction and regression protection.
 
+## Workspace policy
+
+All work-item artifacts and workflow state remain in one primary workspace. Implementation is serial in that workspace by default. After plan approval, independent, non-overlapping correction tasks may use the parallel-dotnet-engineer agent in separate native worktrees, provided every worker starts from the same clean primary HEAD and does not depend on uncommitted outputs. Pass the approved triage, root-cause, plan, acceptance, and test context explicitly to each worker. Register and review each patch, then integrate accepted patches into the primary workspace with .claude/scripts/workspace.py. Run reproduction, regression testing, code review, and security review against the integrated primary diff. See .claude/rules/workspaces.md and /workspace-management.
+
 ## Lifecycle
 INTAKE -> TRIAGE -> ROOT_CAUSE_ANALYSIS -> FIX_PLANNING -> PLAN_APPROVAL -> IMPLEMENTATION -> TESTING -> CODE_REVIEW -> SECURITY_REVIEW -> FINAL_APPROVAL -> COMPLETED.
 
