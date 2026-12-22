@@ -43,6 +43,11 @@
             Icon="{StaticResource CatalogIconImageSource}"
             Route="Catalog" />
         <ShellContent
+            Title="WISHLIST"
+            ContentTemplate="{DataTemplate views:WishlistView}"
+            Icon="heart.svg"
+            Route="Wishlist" />
+        <ShellContent
             Title="MAP"
             ContentTemplate="{DataTemplate views:MapView}"
             Icon="{StaticResource MapIconImageSource}"

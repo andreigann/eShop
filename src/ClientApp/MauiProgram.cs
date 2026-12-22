@@ -11,6 +11,7 @@ using eShop.ClientApp.Services.Order;
 using eShop.ClientApp.Services.RequestProvider;
 using eShop.ClientApp.Services.Settings;
 using eShop.ClientApp.Services.Theme;
+using eShop.ClientApp.Services.Wishlist;
 using eShop.ClientApp.Views;
 using IdentityModel.OidcClient;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -72,6 +73,7 @@ public static class MauiProgram
     public static MauiAppBuilder RegisterAppServices(this MauiAppBuilder mauiAppBuilder)
     {
         mauiAppBuilder.Services.AddSingleton<ISettingsService, SettingsService>();
+        mauiAppBuilder.Services.AddSingleton<IWishlistService, WishlistService>();
         mauiAppBuilder.Services.AddSingleton<INavigationService, MauiNavigationService>();
         mauiAppBuilder.Services.AddSingleton<IDialogService, DialogService>();
         mauiAppBuilder.Services.AddSingleton<IOpenUrlService, OpenUrlService>();
@@ -156,6 +158,7 @@ public static class MauiProgram
         mauiAppBuilder.Services.AddSingleton<BasketViewModel>();
         mauiAppBuilder.Services.AddSingleton<CatalogViewModel>();
         mauiAppBuilder.Services.AddSingleton<CatalogItemViewModel>();
+        mauiAppBuilder.Services.AddSingleton<WishlistViewModel>();
         mauiAppBuilder.Services.AddSingleton<MapViewModel>();
         mauiAppBuilder.Services.AddSingleton<ProfileViewModel>();
 
@@ -172,6 +175,7 @@ public static class MauiProgram
 
         mauiAppBuilder.Services.AddTransient<BasketView>();
         mauiAppBuilder.Services.AddTransient<CatalogView>();
+        mauiAppBuilder.Services.AddTransient<WishlistView>();
         mauiAppBuilder.Services.AddTransient<CheckoutView>();
         mauiAppBuilder.Services.AddTransient<FiltersView>();
         mauiAppBuilder.Services.AddTransient<LoginView>();
