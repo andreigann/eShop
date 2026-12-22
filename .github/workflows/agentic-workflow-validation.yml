@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   workflow-engine:
-    name: Validate workflow engine and registry
+    name: Validate workflow and workspace managers
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -32,8 +32,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Compile workflow engine
-        run: python -m py_compile .claude/scripts/workflow.py
+      - name: Compile workflow and workspace managers
+        run: python -m py_compile .claude/scripts/workflow.py .claude/scripts/workspace.py
 
       - name: Validate registry JSON
         run: python -m json.tool .claude/registry/registry.json > /dev/null
