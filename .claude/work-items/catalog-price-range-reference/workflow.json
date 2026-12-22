@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "catalog-price-range-reference",
+  "title": "Add Catalog API v2 price-range filters",
+  "description": "Add optional inclusive minPrice and maxPrice filters to Catalog API v2 list, validate invalid ranges, preserve v1, and add functional tests.",
+  "workflowType": "feature-development",
+  "createdAt": "2026-12-22T07:23:18.061Z",
+  "updatedAt": "2026-12-22T07:23:18.061Z",
+  "state": "INTAKE",
+  "approvals": {},
+  "history": [
+    {
+      "at": "2026-12-22T07:23:18.061Z",
+      "event": "reference_snapshot_created",
+      "from": "",
+      "to": "INTAKE",
+      "note": "Reference work-item files were assembled from the committed branch. Claude Code coordinator, specialist agents, Python workflow CLI, and human approvals were not executed. State intentionally remains INTAKE."
+    }
+  ],
+  "recordType": "reference-snapshot",
+  "executionStatus": "NOT_EXECUTED",
+  "executionEvidence": {
+    "claudeCodeCoordinator": "NOT_INVOKED",
+    "specialistAgents": "NOT_INVOKED",
+    "pythonWorkflowCli": "NOT_INVOKED",
+    "humanApprovals": [],
+    "dotnetTests": "NOT_RUN",
+    "ciRuns": []
+  }
+}
