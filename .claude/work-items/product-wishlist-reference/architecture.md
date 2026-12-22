@@ -23,7 +23,7 @@ Introduce `IWishlistService` and `WishlistService` under `Services/Wishlist`.
 
 Extend `CatalogItemViewModel` with `IsInWishlist`, a derived button label, and `ToggleWishlistCommand`. Resolve the initial state from the service when the route parameter is applied.
 
-Add `WishlistViewModel` and `WishlistView`. The view model reads the saved ID set, obtains current Catalog items using the existing Catalog service, and filters to saved IDs. The page reuses the existing `ProductTemplate`, uses the existing product-detail route, and displays an empty view when the resulting list is empty.
+Add `WishlistViewModel` and `WishlistView`. The view model reads the saved ID set and fetches each saved product by ID through the existing `GetCatalogItemAsync` method rather than filtering the paged catalog list. This keeps saved products available even when they are outside the first catalog page. The page reuses the existing `ProductTemplate`, uses the existing product-detail route, and displays an empty view when the resulting list is empty.
 
 Add a Shell tab and register the service, view model, and view in `MauiProgram`.
 
@@ -47,7 +47,7 @@ No secrets or sensitive customer data are stored. The saved IDs are local to the
 
 ## Reliability and operations
 
-Malformed stored JSON must not prevent the app from opening; the service resets it to an empty list. Missing Catalog results are omitted from the visible list. Wishlist state is refreshed whenever the Wishlist page appears.
+Malformed stored JSON must not prevent the app from opening; the service resets it to an empty list. Missing Catalog results are omitted from the visible list. Wishlist state is refreshed whenever the Wishlist page appears. The current implementation makes one Catalog item request per saved ID; a future high-volume/account-backed wishlist should use a batch lookup and server-side user scoping.
 
 ## Rollout and rollback
 
