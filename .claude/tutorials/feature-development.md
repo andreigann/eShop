@@ -194,6 +194,25 @@ python3 .claude/scripts/workflow.py advance --id product-wishlist
 
 The orchestrator should do this only after confirming the initial request has been captured correctly.
 
+## Workspace model: primary workflow and isolated implementation
+
+Use one primary workspace per work item. It owns the requirements, architecture, plan, approvals, workflow state, implementation summary, test results, reviews, and final report. Start Claude Code with claude --worktree <work-item-id> when the entire work item should be isolated from the developer's current checkout; otherwise use the current linked feature worktree.
+
+After the workflow item is initialized, register the current worktree:
+
+    python3 .claude/scripts/workspace.py init --id <work-item-id> --path "$PWD"
+
+Implementation stays serial in the primary workspace unless the approved plan contains tasks that are truly independent, have disjoint file ownership, and do not depend on uncommitted outputs. For such tasks, use parallel-dotnet-engineer, which Claude Code runs in its own native worktree. The project configuration sets worktree.baseRef to head, so the worker starts from the current local primary HEAD rather than the remote default branch.
+
+All workers in a parallel batch must be created/registered before any patch is integrated. Pass approved requirements, architecture, and task-specific plan excerpts explicitly; do not assume generated work-item files exist in isolated worktrees. For each returned worker:
+1. Register the exact worktree path with workspace.py register.
+2. Review the worker diff and focused test evidence, then capture its hand-off with workspace.py ready.
+3. Export a patch with workspace.py export and inspect the patch stored under workspace-patches/.
+4. Integrate an accepted patch with workspace.py integrate. This verifies the patch hash, checks the primary base commit, runs git apply --check, and applies without committing.
+5. After all patches are integrated, inspect the combined diff and run QA, code review, and security review in the primary workspace.
+
+If the tasks overlap, depend on other workers' uncommitted output, or require uncommitted changes in the primary workspace, use serial implementation. Resolve conflicts and stale-base errors explicitly; never force integration. Full commands and rejection/discard procedures are documented in .claude/rules/workspaces.md and the /workspace-management skill.
+
 ## 5. Execute the workflow phase by phase
 
 For every phase, the orchestrator should use the relevant specialist agent, inspect its output, and persist the result in the work-item directory. Delegated agents should receive a bounded objective and relevant repository context. The orchestrator remains accountable for completeness and consistency.
