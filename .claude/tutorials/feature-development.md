@@ -18,6 +18,45 @@ The main responsibilities are separated:
 
 The state machine is a process-control and evidence-recording tool, not a security boundary or an autonomous release system. Completion does **not** commit, push, create a pull request, merge, or deploy the feature.
 
+### Orchestration vs. choreography
+
+### Execution architecture: centralized orchestration
+
+This workflow uses **orchestration**, not choreography. Claude Code, executing the `/feature-development` skill, is the central coordinator: it decides which phase and specialist agent runs next, gathers the result, checks it against the current work item, and advances only after the required evidence and human decision are present.
+
+```text
+Human approver
+      | explicit decisions at approval gates
+      v
+Claude Code feature-development coordinator
+      | invokes one bounded specialist at a time
+      +--> Requirements Analyst
+      +--> Solution Architect
+      +--> Planner
+      +--> .NET Engineer
+      +--> QA Engineer
+      +--> Code Reviewer
+      +--> Security Reviewer
+      |
+      v
+Python workflow CLI / state and evidence ledger
+      | validates transitions and approval records
+      +--> next permitted phase or return to rework
+```
+
+| Responsibility | Component |
+|---|---|
+| Workflow coordination | Claude Code running `/feature-development`; the skill/procedure acts as coordinator, not a separate distributed service |
+| Process state and evidence | `.claude/scripts/workflow.py`; validates allowed transitions, artifacts, and approval records |
+| Specialized work | Specialist subagents; perform bounded analysis, implementation, testing, or review tasks |
+| Human governance | The human approver explicitly accepts or rejects requirements, architecture, plan, and final delivery |
+
+The Python CLI is **not** the agent orchestrator. It is the deterministic state authority and evidence ledger. The coordinator decides what to invoke; the CLI decides whether the proposed state transition is valid. Agent outputs return to the coordinator rather than triggering other agents directly.
+
+Choreography would mean agents independently subscribe to or emit events (for example, `RequirementsApproved`) and start their own work without a central coordinator selecting the next participant. This workflow does not implement that event-driven model: there is no peer-to-peer agent event bus or distributed ownership of lifecycle transitions.
+
+Centralized orchestration is intentional because human approval gates, ordered phases, and explicit rework paths need a single, inspectable control point. GitHub Actions and other external automation are not participants in the agent-to-agent control loop.
+
 ## 2. Lifecycle at a glance
 
 \`\`\`text
