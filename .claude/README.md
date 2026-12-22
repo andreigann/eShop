@@ -32,6 +32,8 @@ From the repository root, start Claude Code and invoke the matching skill, for e
 
 - [Feature development tutorial](tutorials/feature-development.md) — end-to-end guide covering phases, artifacts, approvals, CLI usage, and rework behavior.
 - [Autonomous feature development tutorial](tutorials/autonomous-feature-development.md) — end-to-end guide covering orchestration, agents, artifacts, monitoring, retries, blockers, and recovery.
+- [Catalog price-filter example](tutorials/examples/catalog-price-filter.md) — guided example of the same feature through autonomous validation and bounded retry gates.
+- [Catalog price-filter work item](work-items/catalog-price-range-reference/) — retrospective reference snapshot; the Dynamic Workflow and its agents were not run.
 
 - [Autonomous feature workflow](workflows/autonomous-feature-development.md) — agent orchestration lifecycle, autonomy policy, retry behavior, and operational limits.
 
