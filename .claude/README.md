@@ -16,8 +16,7 @@ Do not use a refactoring to introduce new behavior. Route behavior changes throu
 
 ## Execution architecture
 
-The autonomous feature workflow is centrally orchestrated by Claude Code's Dynamic Workflow coordinator; `workflow.py` validates state/evidence but does not invoke agents. Agents return structured results to the coordinator rather than triggering one another through an event bus. Autonomous mode replaces routine human approvals with reviewer agents and bounded retries, while preserving BLOCKED outcomes for unresolved material decisions. This is orchestration, not choreography.
-
+The autonomous feature workflow uses centralized **orchestration**, not choreography. The Dynamic Workflow coordinator selects/invokes specialist agents and owns sequencing/retries; `.claude/scripts/workflow.py` independently validates state transitions and evidence. Agents return results to the coordinator rather than triggering each other through an event bus. Routine human approvals are replaced by reviewer agents and BLOCKED outcomes for unresolved material decisions.
 ## Quick start
 
 From the repository root, start Claude Code and invoke the matching skill, for example:
