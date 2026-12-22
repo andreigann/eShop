@@ -33,6 +33,7 @@ From the repository root, start Claude Code and invoke the matching skill, for e
 - [Feature development tutorial](tutorials/feature-development.md) — end-to-end guide covering phases, artifacts, approvals, CLI usage, and rework behavior.
 - [Autonomous feature development tutorial](tutorials/autonomous-feature-development.md) — end-to-end guide covering orchestration, agents, artifacts, monitoring, retries, blockers, and recovery.
 - [Catalog price-filter example](tutorials/examples/catalog-price-filter.md) — guided example of the same feature through autonomous validation and bounded retry gates.
+- [Catalog price-filter work item](work-items/catalog-price-range-reference/) — retrospective reference snapshot; the Dynamic Workflow and its agents were not run.
 
 - [Autonomous feature workflow](workflows/autonomous-feature-development.md) — agent orchestration lifecycle, autonomy policy, retry behavior, and operational limits.
 
@@ -48,7 +49,7 @@ From the repository root, start Claude Code and invoke the matching skill, for e
 | scripts/ | Deterministic workflow state and approval CLI |
 | registry/ | Machine-readable inventory of agents and workflows |
 | tests/ | Python state-machine tests and Node orchestration control-flow tests |
-| work-items/ | Durable records, evidence, and approval history |
+| work-items/ | Durable feature records and execution evidence |
 | decisions/ | Architecture Decision Records |
 
 ## Workflow CLI
@@ -100,26 +101,3 @@ The autonomous workflow:
 Dynamic workflows require a Claude Code runtime with dynamic workflow support enabled. They do not accept interactive user input mid-run; a clarification requirement ends the run safely and is returned as a blocker. A paused/stopped in-progress run can be resumed from `/workflows` in the same session. A run that has already returned BLOCKED is complete as an orchestration invocation; inspect its work item and continue manually from the owning phase rather than rerunning the slash command with the same ID.
 
 This autonomous workflow never commits, pushes, opens a PR, merges, deploys, performs shared-environment operations, or bypasses tool permissions. Completion means the autonomous evidence gates passed, not that the change was released.
-
-## Evidence and gate behavior
-
-Each work item is stored under .claude/work-items/<id>/. Its workflow.json records the workflow type, current state, timestamps, transitions, and approval records.
-
-The CLI:
-- Enforces state transitions for the selected workflow.
-- Rejects missing, untouched, or unresolved-template artifacts.
-- Requires Result: PASS or Result: FAIL for test and review gates.
-- Binds human approvals to SHA-256 hashes of all approved artifact files.
-- Archives old gate evidence and resets downstream gate reports after failures.
-- Archives and invalidates downstream artifacts/approvals when an upstream decision is rejected.
-
-A failed test or review returns work to implementation. After remediation, every affected validation and review gate must run again; old PASS reports cannot be reused.
-
-## Important boundaries
-
-- The CLI enforces process order and records evidence; it is not a security boundary against a user or agent that can directly edit repository files.
-- Keep GitHub branch protection, required status checks, and human PR review as the authoritative merge controls.
-- No workflow state implies permission to push, merge, deploy, or modify cloud resources.
-- Never store secrets or production data in work-item artifacts.
-- Do not use this framework to bypass the repository's contribution process.
-- Completion means the configured workflow gates are complete. Human approval gates apply to the supervised workflow; the autonomous workflow uses independent agent validators. Neither workflow implies that the change is merged or deployed.
