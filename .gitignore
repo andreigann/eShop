@@ -3,6 +3,9 @@
 ##
 ## Get latest from `dotnet new gitignore`
 
+# Claude Code native worktrees
+.claude/worktrees/
+
 # dotenv files
 .env
 
