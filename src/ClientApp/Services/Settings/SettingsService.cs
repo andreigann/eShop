@@ -10,6 +10,7 @@ public class SettingsService : ISettingsService
 
     private const string UserAccessToken = "user_token";
     private const string IdUseMocks = "use_mocks";
+    private const string IdWishlistItemIds = "wishlist_item_ids";
     private const string IdIdentityBase = "url_base";
     private const string DefaultClientId = "maui";
     private const string DefaultClientSecret = "secret";
@@ -50,6 +51,12 @@ public class SettingsService : ISettingsService
     {
         get => Preferences.Get(IdUseMocks, UseMocksDefault);
         set => Preferences.Set(IdUseMocks, value);
+    }
+
+    public string WishlistItemIdsJson
+    {
+        get => Preferences.Get(IdWishlistItemIds, "[]");
+        set => Preferences.Set(IdWishlistItemIds, value);
     }
 
     public string DefaultEndpoint

@@ -7,6 +7,8 @@ public interface ISettingsService
 {
     bool UseMocks { get; set; }
 
+    string WishlistItemIdsJson { get; set; }
+
     string DefaultEndpoint { get; set; }
 
     string RegistrationEndpoint { get; set; }

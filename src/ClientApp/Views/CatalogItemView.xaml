@@ -98,6 +98,20 @@
                 ImageSource="cart.png"
                 Text="Add to shopping bag"
                 TextColor="Black" />
+
+            <Button
+                Grid.Row="5"
+                Grid.Column="0"
+                Grid.ColumnSpan="2"
+                Margin="8,4"
+                BackgroundColor="White"
+                BorderColor="#B7A2C7"
+                BorderWidth="1"
+                Command="{Binding ToggleWishlistCommand, Mode=OneTime}"
+                CornerRadius="8"
+                ImageSource="heart.svg"
+                Text="{Binding WishlistButtonText, Mode=OneWay}"
+                TextColor="#4A315E" />
         </Grid>
         </ScrollView>
     </Border>

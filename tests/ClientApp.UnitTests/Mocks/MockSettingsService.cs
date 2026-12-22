@@ -7,6 +7,7 @@ public class MockSettingsService : ISettingsService
     private const string AccessToken = "access_token";
     private const string IdToken = "id_token";
     private const string IdUseMocks = "use_mocks";
+    private const string IdWishlistItemIds = "wishlist_item_ids";
     private const string IdIdentityBase = "url_base";
     private const string IdGatewayMarketingBase = "url_marketing";
     private const string IdGatewayShoppingBase = "url_shopping";
@@ -57,6 +58,12 @@ public class MockSettingsService : ISettingsService
     {
         get => GetValueOrDefault(IdUseMocks, UseMocksDefault);
         set => AddOrUpdateValue(IdUseMocks, value);
+    }
+
+    public string WishlistItemIdsJson
+    {
+        get => GetValueOrDefault(IdWishlistItemIds, "[]");
+        set => AddOrUpdateValue(IdWishlistItemIds, value);
     }
 
     public string DefaultEndpoint

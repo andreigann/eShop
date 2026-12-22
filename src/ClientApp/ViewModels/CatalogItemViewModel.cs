@@ -4,6 +4,7 @@ using eShop.ClientApp.Models.Basket;
 using eShop.ClientApp.Models.Catalog;
 using eShop.ClientApp.Services;
 using eShop.ClientApp.Services.AppEnvironment;
+using eShop.ClientApp.Services.Wishlist;
 using eShop.ClientApp.ViewModels.Base;
 
 namespace eShop.ClientApp.ViewModels;
@@ -11,13 +12,24 @@ namespace eShop.ClientApp.ViewModels;
 public partial class CatalogItemViewModel : ViewModelBase
 {
     private readonly IAppEnvironmentService _appEnvironmentService;
+    private readonly IWishlistService _wishlistService;
 
     [ObservableProperty] public partial CatalogItem CatalogItem { get; set; }
 
-    public CatalogItemViewModel(IAppEnvironmentService appEnvironmentService, INavigationService navigationService) :
-        base(navigationService)
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(WishlistButtonText))]
+    public partial bool IsInWishlist { get; set; }
+
+    public string WishlistButtonText => IsInWishlist ? "REMOVE FROM WISHLIST" : "SAVE TO WISHLIST";
+
+    public CatalogItemViewModel(
+        IAppEnvironmentService appEnvironmentService,
+        IWishlistService wishlistService,
+        INavigationService navigationService)
+        : base(navigationService)
     {
         _appEnvironmentService = appEnvironmentService;
+        _wishlistService = wishlistService;
     }
 
     public override void ApplyQueryAttributes(IDictionary<string, object> query)
@@ -25,6 +37,27 @@ public partial class CatalogItemViewModel : ViewModelBase
         base.ApplyQueryAttributes(query);
 
         CatalogItem = query.ValueAs<CatalogItem>("CatalogItem");
+        IsInWishlist = CatalogItem is not null && _wishlistService.Contains(CatalogItem.Id);
+    }
+
+    [RelayCommand]
+    private void ToggleWishlist()
+    {
+        if (CatalogItem is null)
+        {
+            return;
+        }
+
+        if (IsInWishlist)
+        {
+            _wishlistService.Remove(CatalogItem.Id);
+        }
+        else
+        {
+            _wishlistService.Add(CatalogItem.Id);
+        }
+
+        IsInWishlist = _wishlistService.Contains(CatalogItem.Id);
     }
 
     [RelayCommand]
