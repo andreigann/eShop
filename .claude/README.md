@@ -29,6 +29,8 @@ From the repository root, start Claude Code and invoke the matching skill, for e
 ## Tutorials
 
 - [Feature development tutorial](tutorials/feature-development.md) — end-to-end guide covering phases, artifacts, approvals, CLI usage, and rework behavior.
+- [Product wishlist example](tutorials/examples/product-wishlist.md) — MAUI UI, MVVM, local persistence, and validation walkthrough.
+- [Product wishlist work item](work-items/product-wishlist-reference/) — retrospective reference artifacts; not a live workflow transcript.
 
 ## Components
 
